@@ -1,55 +1,46 @@
 ---
 import type { Experience, Project } from "../../types/index";
-import type { categoryStats } from "../../lib/game";
+import type { byCategory } from "../../lib/game";
 import { getSkillSvg, mentions } from "../../lib/skillIcons";
-import StatBar from "../StatBar.astro";
 
 export interface Props {
-  stats: ReturnType<typeof categoryStats>;
+  groups: ReturnType<typeof byCategory>;
   projects: Project[];
   experiences: Experience[];
 }
 
-const { stats, projects, experiences } = Astro.props;
+const { groups, projects, experiences } = Astro.props;
 
 // Where a skill was used, read from the project and experience texts.
 const usedIn = (skill: string) => [
   ...projects.filter((p) => mentions([p.description, ...p.tags].join(", "), skill)).map((p) => p.title),
-  ...experiences.filter((e) => mentions(e.description, skill)).map((e) => `${e.role}, ${e.company}`),
+  ...experiences.filter((e) => mentions(e.description, skill)).map((e) => e.company),
 ];
 ---
 
-<section id="skill" class="screen screen-skills" data-loot="place:skills" aria-labelledby="skill-title">
+<section id="skill" class="screen screen-skills" aria-labelledby="skill-title">
   <div class="screen-head">
-    <p class="screen-place">Armory</p>
+    <p class="screen-place">Skill Road</p>
     <h2 id="skill-title">Skills</h2>
-    <p class="screen-hint">Pick an item to see where it was used.</p>
   </div>
 
-  {stats.length === 0 && <p class="window empty">The armory is being restocked.</p>}
+  {groups.length === 0 && <p class="window empty">The road is being paved.</p>}
 
   <div class="chests">
     {
-      stats.map((group) => (
-        <div class="window chest">
-          <h3 class="chest-title">
-            {group.category} <span class="chest-count">{group.skills.length}</span>
-          </h3>
+      groups.map((group) => (
+        <div class="window chest" data-group={group.category}>
+          <h3 class="chest-title">{group.category}</h3>
           <ul class="slots">
             {group.skills.map((skill) => (
-              <li>
-                <button
-                  type="button"
-                  class="slot"
-                  data-inspect
-                  data-loot={`gear:${group.category}`}
-                  data-label={`${group.category} gear`}
-                  data-category={group.category}
-                  data-used={JSON.stringify(usedIn(skill.name))}
-                >
-                  <span class="slot-icon" set:html={getSkillSvg(skill.name).replace('role="img"', 'aria-hidden="true"')} />
-                  <StatBar label={skill.name} level={skill.level} />
-                </button>
+              <li class="slot" data-skill={skill.name}>
+                <span class="slot-icon" set:html={getSkillSvg(skill.name).replace('role="img"', 'aria-hidden="true"')} />
+                <span class="slot-text">
+                  <span class="slot-name">{skill.name}</span>
+                  {usedIn(skill.name).length > 0 && (
+                    <span class="slot-used">Used in {usedIn(skill.name).join(", ")}</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -57,12 +48,4 @@ const usedIn = (skill: string) => [
       ))
     }
   </div>
-
-  <dialog id="inspect" class="window inspect" aria-labelledby="inspect-category">
-    <p id="inspect-category" class="screen-place"></p>
-    <div class="inspect-item"></div>
-    <h3>Used in</h3>
-    <ul class="inspect-used"></ul>
-    <form method="dialog"><button class="btn btn-primary">Close</button></form>
-  </dialog>
 </section>

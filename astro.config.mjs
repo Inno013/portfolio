@@ -11,6 +11,8 @@ export default defineConfig({
   adapter: vercel({
     webAnalytics: { enabled: true },
   }),
+  // Project pictures come from Notion, whose hosts vary. They are only fetched while building.
+  image: { remotePatterns: [{ protocol: "https" }] },
   vite: {
     plugins: [tailwindcss(), twAnimateCss],
   },

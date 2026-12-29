@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Game from "../components/Game.astro";
 import Header from "../components/Header.astro";
 import HeroSection from "../components/HeroSection.astro";
 import SkillsSection from "../components/sections/SkillsSection.astro";
@@ -13,7 +14,7 @@ import {
   getExperiences,
   getEducation,
 } from "../lib/notion";
-import { categoryStats, journey } from "../lib/game";
+import { byCategory, journey } from "../lib/game";
 
 // Fetch all data at build time (SSG)
 const [profile, skills, projects, experiences, education] = await Promise.all([
@@ -24,7 +25,6 @@ const [profile, skills, projects, experiences, education] = await Promise.all([
   getEducation(),
 ]);
 
-const stats = categoryStats(skills);
 const formspreeId = import.meta.env.FORMSPREE_ID ?? "";
 ---
 
@@ -34,33 +34,20 @@ const formspreeId = import.meta.env.FORMSPREE_ID ?? "";
 >
   <Header name={profile.name} />
   <main>
-    <HeroSection profile={profile} stats={stats} />
-    <SkillsSection stats={stats} projects={projects} experiences={experiences} />
+    <HeroSection profile={profile} />
+    <SkillsSection groups={byCategory(skills)} projects={projects} experiences={experiences} />
     <ProjectsSection projects={projects} skills={skills} />
-    <CareerEducationSection stops={journey(experiences, education)} />
+    <CareerEducationSection milestones={journey(experiences, education)} />
     <ContactSection profile={profile} formspreeId={formspreeId} />
   </main>
 
-  <div id="toast" class="toast" role="status">
-    <p></p>
-    <a href="#contact" class="btn">Send a letter</a>
-  </div>
+  <Game />
 
   <footer class="footer">
     <p>© {new Date().getFullYear()} {profile.name}</p>
   </footer>
 
   <script>
-    import "../scripts/run";
+    import "../scripts/site";
   </script>
 </Layout>
-
-<style is:global>
-  /* Behaviour, not looks: a hidden toast can't be focused, and its link belongs to the finish message only. */
-  .toast:not([data-show]) {
-    visibility: hidden;
-  }
-  .toast:not(.toast-done) a {
-    display: none;
-  }
-</style>

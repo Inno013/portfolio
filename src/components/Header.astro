@@ -8,11 +8,12 @@ export interface Props {
 
 const { name } = Astro.props;
 
+// The five steps of the trip. In the read view these are links, in the game they are fast travel.
 const places = [
-  { name: "Hero", href: "#hero-section", icon: navIcons.hero },
+  { name: "Home", href: "#hero-section", icon: navIcons.hero },
   { name: "Skills", href: "#skill", icon: navIcons.skills },
   { name: "Projects", href: "#portfolio", icon: navIcons.projects },
-  { name: "Journey", href: "#about", icon: navIcons.journey },
+  { name: "Career", href: "#about", icon: navIcons.journey },
   { name: "Contact", href: "#contact", icon: navIcons.contact },
 ];
 ---
@@ -22,17 +23,14 @@ const places = [
     <PixelArt sprite={hero} class="hud-avatar" />
     <span>{name}</span>
   </a>
-  <div class="hud-progress" id="hud-progress" role="progressbar" aria-label="Portfolio explored" aria-valuenow="0">
-    <span class="hud-progress-text">Explored <b data-percent>0%</b></span>
-    <span class="hud-progress-bar" aria-hidden="true"><span class="hud-progress-fill"></span></span>
-  </div>
+  <a href="#play" class="btn hud-play">Play</a>
   <button type="button" id="theme-toggle" class="hud-theme" aria-label="Daylight" aria-pressed="false">
     <PixelArt sprite={navIcons.moon} class="icon-night" />
     <PixelArt sprite={navIcons.sun} class="icon-day" />
   </button>
 </header>
 
-<nav class="places" aria-label="Sections">
+<nav class="places" aria-label="Steps of the trip">
   {
     places.map((place) => (
       <a href={place.href} class="place">

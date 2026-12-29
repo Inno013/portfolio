@@ -1,141 +1,37 @@
 ---
-import type { Stop } from "../../lib/game";
-import { hero, navIcons, sceneSprites } from "../../lib/sprites";
-import PixelArt from "../PixelArt.astro";
+import type { Milestone } from "../../lib/game";
 
 export interface Props {
-  stops: Stop[]; // oldest first
+  milestones: Milestone[]; // oldest first
 }
 
-const { stops } = Astro.props;
-const last = stops.length - 1;
-
-// Percent positions on the map: evenly spaced, zigzagging between two rows.
-const points = stops.map((_, i) => ({ x: ((i + 0.5) / stops.length) * 100, y: i % 2 ? 34 : 70 }));
-const at = (i: number) => `--x:${points[i].x}%;--y:${points[i].y}%`;
-
-// Orthogonal stepped pixel road connecting stops with 90-degree corners (no angled dashes).
-const roadPoints = points
-  .flatMap((p, i) => {
-    if (i === 0) return [p];
-    const prev = points[i - 1];
-    const midX = (prev.x + p.x) / 2;
-    return [
-      { x: midX, y: prev.y },
-      { x: midX, y: p.y },
-      p,
-    ];
-  })
-  .map((p) => `${p.x},${p.y}`)
-  .join(" ");
+const { milestones } = Astro.props;
 ---
 
-<section id="about" class="screen screen-map" data-loot="place:map" aria-labelledby="map-title">
+<section id="about" class="screen screen-career" aria-labelledby="career-title">
   <div class="screen-head">
-    <p class="screen-place">World map</p>
-    <h2 id="map-title">Career &amp; Education</h2>
-    <p class="screen-hint">Walk back along the road, or tap a stop.</p>
+    <p class="screen-place">Career Pass</p>
+    <h2 id="career-title">Career &amp; Education</h2>
   </div>
 
-  {stops.length === 0 && <p class="window empty">This map is still being drawn.</p>}
+  {milestones.length === 0 && <p class="window empty">The first milestone is still being carved.</p>}
 
-  {
-    stops.length > 0 && (
-      <div class="journey">
-        <div class="window map-window">
-          <div class="map-scroll">
-            <div class="map" style={`--stops:${stops.length};${at(last)}`}>
-              <div class="map-decor" aria-hidden="true">
-                <PixelArt sprite={sceneSprites.pine} class="map-tree map-tree-1" />
-                <PixelArt sprite={sceneSprites.pond} class="map-pond" />
-                <PixelArt sprite={sceneSprites.oak} class="map-tree map-tree-3" />
-                <PixelArt sprite={sceneSprites.pine} class="map-tree map-tree-4" />
-                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-1" />
-                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-2" />
-                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-3" />
-                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-4" />
-                <PixelArt sprite={sceneSprites.flowers} class="map-flowers map-flowers-1" />
-                <PixelArt sprite={sceneSprites.flowers} class="map-flowers map-flowers-2" />
-              </div>
-              <svg class="map-road" viewBox="0 0 100 100" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-                <polyline class="map-road-edge" points={roadPoints} vector-effect="non-scaling-stroke" />
-                <polyline class="map-road-fill" points={roadPoints} vector-effect="non-scaling-stroke" />
-                <polyline class="map-road-stones" points={roadPoints} vector-effect="non-scaling-stroke" />
-              </svg>
-              <div role="tablist" aria-label="Stops, oldest to newest">
-                {stops.map((stop, i) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`stop-${stop.id}`}
-                    aria-controls={`panel-${stop.id}`}
-                    aria-selected={i === last ? "true" : "false"}
-                    tabindex={i === last ? 0 : -1}
-                    class="stop"
-                    style={at(i)}
-                    data-stop
-                    data-kind={stop.kind}
-                    data-active={i === last ? "" : undefined}
-                    data-loot={`stop:${stop.id}`}
-                    data-label={stop.place}
-                  >
-                    <PixelArt sprite={stop.kind === "study" ? navIcons.school : navIcons.house} class="stop-icon" />
-                    <span class="stop-year">{stop.start.slice(-4) || "?"}</span>
-                    <span class="sr-only">
-                      {stop.title}, {stop.place}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div class="walker" aria-hidden="true">
-                <PixelArt sprite={hero} />
-              </div>
-            </div>
-          </div>
-          <div class="map-controls">
-            <button type="button" class="btn" data-walk="-1">
-              Earlier
-            </button>
-            <button type="button" class="btn" data-walk="1">
-              Later
-            </button>
-          </div>
-        </div>
-
-        <div class="panels">
-          {stops.map((stop, i) => (
-            <article
-              role="tabpanel"
-              id={`panel-${stop.id}`}
-              aria-labelledby={`stop-${stop.id}`}
-              class="window panel"
-              data-panel
-              data-active={i === last ? "" : undefined}
-            >
-              <p class="panel-dates">
-                {[stop.start, stop.end].filter(Boolean).join(" to ")}
-                {stop.isCurrent && <span class="badge">Current</span>}
-              </p>
-              <h3>{stop.title}</h3>
-              <p class="panel-place">
-                {stop.place}
-                {stop.tag && <span class="badge">{stop.tag}</span>}
-              </p>
-              {stop.description && <p class="panel-text">{stop.description}</p>}
-            </article>
-          ))}
-        </div>
-      </div>
-    )
-  }
+  <div class="milestones">
+    {
+      milestones.map((m) => (
+        <article class="window milestone" data-panel={m.id} data-kind={m.kind} data-label={m.start.slice(-4) || "?"}>
+          <p class="milestone-dates">
+            {[m.start, m.end].filter(Boolean).join(" to ")}
+            {m.isCurrent && <span class="badge">Current</span>}
+          </p>
+          <h3>{m.title}</h3>
+          <p class="milestone-place">
+            {m.place}
+            {m.tag && <span class="badge">{m.tag}</span>}
+          </p>
+          {m.description && <p class="milestone-text">{m.description}</p>}
+        </article>
+      ))
+    }
+  </div>
 </section>
-
-<style is:global>
-  /* Behaviour, not looks: one stop at a time with JavaScript, all of them without. */
-  .js [data-panel]:not([data-active]) {
-    display: none;
-  }
-  html:not(.js) :is(.map-window, .hud-progress, .hud-theme) {
-    display: none;
-  }
-</style>

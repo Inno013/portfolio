@@ -1,5 +1,6 @@
 ---
 import type { Project, Skill } from "../../types/index";
+import { localImages } from "../../lib/images";
 import { getSkillSvg, mentions } from "../../lib/skillIcons";
 
 export interface Props {
@@ -7,28 +8,30 @@ export interface Props {
   skills: Skill[];
 }
 
-const { projects, skills } = Astro.props;
+const { skills } = Astro.props;
+const projects = await Promise.all(
+  Astro.props.projects.map(async (p) => ({ ...p, pictures: await localImages(p.images) })),
+);
 
 const statusLabel: Record<string, string> = { Done: "Completed", "In progress": "In progress", "Not started": "Planned" };
 const isLink = (url?: string) => url && url !== "#";
 ---
 
-<section id="portfolio" class="screen screen-quests" data-loot="place:quests" aria-labelledby="quest-title">
+<section id="portfolio" class="screen screen-quests" aria-labelledby="quest-title">
   <div class="screen-head">
-    <p class="screen-place">Quest board</p>
+    <p class="screen-place">Project City</p>
     <h2 id="quest-title">Projects</h2>
-    <p class="screen-hint">Open a quest to read the full story.</p>
   </div>
 
-  {projects.length === 0 && <p class="window empty">No quests on the board right now.</p>}
+  {projects.length === 0 && <p class="window empty">No parcels to deliver right now.</p>}
 
   <div class="quests">
     {
-      projects.map((project, i) => {
+      projects.map((project) => {
         const gear = skills.filter((s) => mentions([project.description, ...project.tags].join(", "), s.name));
         return (
-          <details class="window quest" data-loot={`quest:${project.id}`} data-label={project.title} open={i === 0}>
-            <summary>
+          <article class="window quest" data-panel={project.id} data-kind="project" data-label={project.title}>
+            <div class="quest-head">
               <h3>{project.title}</h3>
               {project.featured && <span class="badge badge-main">Main quest</span>}
               {project.status && (
@@ -36,9 +39,17 @@ const isLink = (url?: string) => url && url !== "#";
                   {statusLabel[project.status] ?? project.status}
                 </span>
               )}
-            </summary>
+            </div>
             <div class="quest-body">
-              {project.imageUrl && <img src={project.imageUrl} alt="" loading="lazy" width="640" height="360" />}
+              {project.pictures.length > 0 && (
+                <div class="shots">
+                  {project.pictures.map((picture, i) => (
+                    <a href={picture.src} target="_blank" rel="noopener">
+                      <img {...picture} alt={`${project.title}, picture ${i + 1}`} loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+              )}
               <p>{project.description}</p>
               {gear.length > 0 && (
                 <div class="gear">
@@ -67,7 +78,7 @@ const isLink = (url?: string) => url && url !== "#";
                 <div class="actions">
                   {isLink(project.liveUrl) && (
                     <a class="btn btn-primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                      Live demo
+                      Open the prototype
                     </a>
                   )}
                   {isLink(project.githubUrl) && (
@@ -78,7 +89,7 @@ const isLink = (url?: string) => url && url !== "#";
                 </div>
               )}
             </div>
-          </details>
+          </article>
         );
       })
     }

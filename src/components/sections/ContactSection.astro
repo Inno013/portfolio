@@ -13,14 +13,14 @@ const { formspreeId, profile } = Astro.props;
 const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : "#";
 ---
 
-<section id="contact" class="screen screen-post" data-loot="place:post" aria-labelledby="contact-title">
+<section id="contact" class="screen screen-post" aria-labelledby="contact-title">
   <div class="screen-head">
-    <p class="screen-place">Post office</p>
+    <p class="screen-place">Post Office</p>
     <h2 id="contact-title">Contact</h2>
     <p class="screen-hint">Have a project in mind or want to discuss opportunities? Send a letter.</p>
   </div>
 
-  <div class="post">
+  <div class="post" data-panel="post">
     <form action={formAction} method="POST" class="window letter" id="contact-form">
       <div class="field">
         <label for="name">Name</label>

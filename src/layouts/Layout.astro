@@ -43,12 +43,23 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={image} />
 
-    <!-- Runs before first paint: night is the default, and .js turns on the interactive layout -->
+    <!-- Runs before first paint: night is the default, and the address decides between title, game and read view -->
     <script is:inline>
-      document.documentElement.classList.add("js");
-      try {
-        if (localStorage.getItem("world") === "day") document.documentElement.classList.add("day");
-      } catch {}
+      (() => {
+        const root = document.documentElement;
+        root.classList.add("js");
+        try {
+          if (localStorage.getItem("world") === "day") root.classList.add("day");
+        } catch {}
+        const show = () => {
+          root.dataset.mode =
+            { "": "title", "#": "title", "#hero-section": "title", "#play": "play" }[location.hash] ?? "read";
+          // The section was hidden when the browser looked for it, so scroll again now.
+          if (root.dataset.mode === "read") document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        };
+        show();
+        addEventListener("hashchange", show);
+      })();
     </script>
   </head>
   <body>

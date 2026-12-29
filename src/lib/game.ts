@@ -1,6 +1,6 @@
 import type { Education, Experience, Skill } from "../types/index";
 
-export interface Stop {
+export interface Milestone {
   id: string;
   kind: "work" | "study";
   title: string;
@@ -12,18 +12,16 @@ export interface Stop {
   isCurrent: boolean;
 }
 
-/** Skills grouped by category, with the average level as the category's stat. */
-export function categoryStats(skills: Skill[]) {
-  return [...new Set(skills.map((s) => s.category))].sort().map((category) => {
-    const members = skills.filter((s) => s.category === category);
-    const average = members.reduce((sum, s) => sum + s.level, 0) / members.length;
-    return { category, level: Math.min(100, Math.max(0, Math.round(average))), skills: members };
-  });
+/** Skills per category, categories in alphabetical order. */
+export function byCategory(skills: Skill[]) {
+  return [...new Set(skills.map((s) => s.category))]
+    .sort()
+    .map((category) => ({ category, skills: skills.filter((s) => s.category === category) }));
 }
 
 /** Work and study as one path, oldest first. Stops without a date come first. */
-export function journey(experiences: Experience[], education: Education[]): Stop[] {
-  const stops: Stop[] = [
+export function journey(experiences: Experience[], education: Education[]): Milestone[] {
+  const stops: Milestone[] = [
     ...education.map((e) => ({
       id: e.id,
       kind: "study" as const,
@@ -47,13 +45,6 @@ export function journey(experiences: Experience[], education: Education[]): Stop
       isCurrent: e.isCurrent,
     })),
   ];
-  const time = (stop: Stop) => Date.parse(stop.start) || 0;
+  const time = (stop: Milestone) => Date.parse(stop.start) || 0;
   return stops.sort((a, b) => time(a) - time(b));
-}
-
-/** Share of the page explored. Saved finds that are no longer on the page don't count. */
-export function progress(found: string[], all: string[]) {
-  const total = new Set(all).size;
-  const count = [...new Set(all)].filter((id) => found.includes(id)).length;
-  return { found: count, total, percent: total ? Math.round((count / total) * 100) : 0 };
 }

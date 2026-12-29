@@ -24,7 +24,6 @@ export interface Skill {
   id: string;
   name: string;
   category: string;
-  level: number; // 0–100
   icon: string; // emoji or URL
   order: number;
 }
@@ -36,7 +35,7 @@ export interface Project {
   tags: string[];
   liveUrl?: string;
   githubUrl?: string;
-  imageUrl?: string;
+  images: string[];
   featured: boolean;
   status?: string; // "Not started" | "In progress" | "Done"
   order: number;

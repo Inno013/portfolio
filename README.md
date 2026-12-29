@@ -1,16 +1,17 @@
 # Portfolio
 
-A personal portfolio that plays like a small **2D pixel RPG**, built with **Astro**, powered by **Notion** as a CMS, and deployed to **Vercel**.
+A personal portfolio you can **play**: drive a courier on a scooter through a 2D pixel kingdom and meet the skills, projects and career on the road. Built with **Astro**, powered by **Notion** as a CMS, and deployed to **Vercel**.
 
 ## ✨ Features
 
-- **Notion CMS**: all content (profile, skills, projects, career, education) comes from Notion databases at build time
-- **RPG screens**: character sheet, armory (skills), quest board (projects), world map (career and education), post office (contact)
-- **Exploration progress**: opening items fills the bar in the top bar, saved in `localStorage`. Nothing is locked
+- **A small game in five steps**: Home, Skill Road (a boom gate per category), Project City (deliver a parcel to every building), Career Pass, Post Office
+- **Nobody gets stuck**: no lives, missed skills fly to you at the gate, and the step bar is fast travel
+- **Keyboard and touch**: arrows or A/D to drive, up or space to jump, E to open a place again, on-screen buttons on phones
+- **Read view**: the same content as a normal page for people in a hurry, search engines, screen readers and browsers without JavaScript. Links such as `/#portfolio` open it directly
+- **Notion CMS**: all content comes from Notion databases at build time, project pictures included
 - **Night and day**: night by default, the choice is remembered
+- **Light**: no game library, and the game script only loads when someone presses start
 - **Contact form**: powered by [Formspree](https://formspree.io)
-- **Static and light**: pre-rendered HTML, one small script, readable without JavaScript
-- **Phone first**: bottom tab bar, large touch targets
 
 ## 🛠️ Tech Stack
 
@@ -30,27 +31,29 @@ A personal portfolio that plays like a small **2D pixel RPG**, built with **Astr
 │   └── favicon.svg
 ├── src/
 │   ├── components/
-│   │   ├── Header.astro           # Top bar with progress, section navigation
-│   │   ├── HeroSection.astro      # Character sheet
+│   │   ├── Header.astro           # Name, theme toggle, the five steps
+│   │   ├── HeroSection.astro      # Title screen and introduction
+│   │   ├── Game.astro             # Canvas, messages, touch buttons, text window
 │   │   ├── PixelArt.astro         # Draws a sprite as inline SVG
 │   │   ├── SocialLinks.astro
-│   │   ├── StatBar.astro
-│   │   └── sections/
-│   │       ├── SkillsSection.astro
-│   │       ├── ProjectsSection.astro
-│   │       ├── CareerEducationSection.astro
-│   │       └── ContactSection.astro
+│   │   └── sections/              # The read view, which is also where the game gets its content
+│   ├── game/
+│   │   ├── world.ts           # Lays out the road from the content
+│   │   ├── sim.ts             # Rules and physics, no browser needed
+│   │   ├── draw.ts            # Draws the world on the canvas
+│   │   └── main.ts            # Loop, input, text windows, fast travel
 │   ├── layouts/
 │   │   └── Layout.astro
 │   ├── lib/
-│   │   ├── game.ts            # Stats, journey order and progress
+│   │   ├── game.ts            # Skills by category, career in order
+│   │   ├── images.ts          # Copies project pictures into the site while building
 │   │   ├── notion.ts          # Notion API fetch functions
 │   │   ├── skillIcons.ts      # Skill icons, and which text mentions a skill
 │   │   └── sprites.ts         # Pixel art as text grids
 │   ├── pages/
 │   │   └── index.astro
 │   ├── scripts/
-│   │   └── run.ts             # Progress, inspect sheet, map, theme, contact form
+│   │   └── site.ts            # Theme, contact form, loads the game on demand
 │   ├── styles/
 │   │   └── global.css
 │   └── types/
@@ -103,7 +106,7 @@ npm run dev
 | `npm run dev`     | Start local dev server at `localhost:4321`  |
 | `npm run build`   | Build production site to `./dist/`          |
 | `npm run preview` | Preview production build locally            |
-| `npm test`        | Test the game data functions (Node 22.18+)  |
+| `npm test`        | Test the game rules and data (Node 22.18+)  |
 
 ## 🚢 Deployment
 

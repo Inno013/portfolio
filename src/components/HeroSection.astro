@@ -1,20 +1,17 @@
 ---
 import type { Profile } from "../types/index";
-import type { categoryStats } from "../lib/game";
 import { hero, sceneSprites } from "../lib/sprites";
 import PixelArt from "./PixelArt.astro";
 import SocialLinks from "./SocialLinks.astro";
-import StatBar from "./StatBar.astro";
 
 export interface Props {
   profile: Profile;
-  stats: ReturnType<typeof categoryStats>;
 }
 
-const { profile, stats } = Astro.props;
+const { profile } = Astro.props;
 ---
 
-<section id="hero-section" class="screen screen-hero" data-loot="place:hero" aria-labelledby="hero-title">
+<section id="hero-section" class="screen screen-hero" aria-labelledby="hero-title">
   <div class="scenery" aria-hidden="true">
     <div class="scenery-stars"></div>
     <PixelArt sprite={sceneSprites.cloud} class="scenery-cloud scenery-cloud-a" />
@@ -29,7 +26,18 @@ const { profile, stats } = Astro.props;
     <PixelArt sprite={hero} class="scenery-hero" />
   </div>
 
-  <div class="window sheet">
+  <div class="title-card">
+    <h1 id="hero-title">{profile.name}</h1>
+    <p class="title-role">{profile.role}</p>
+    <p class="title-pitch">Drive the courier through my skills, projects and career. It takes about three minutes.</p>
+    <div class="actions">
+      <a href="#play" class="btn btn-primary" id="play">Start the trip</a>
+      <a href="#skill" class="btn" id="read">Read without playing</a>
+      <a href={profile.cvUrl} class="btn" download>Download CV</a>
+    </div>
+  </div>
+
+  <div class="window sheet" data-panel="home">
     <div class="sheet-portrait">
       <PixelArt sprite={hero} class="portrait-fallback" />
       <img
@@ -41,27 +49,11 @@ const { profile, stats } = Astro.props;
         onerror="this.remove()"
       />
     </div>
-
     <div class="sheet-main">
       <p class="speech">{profile.greeting}</p>
-      <h1 id="hero-title">{profile.name}</h1>
-      <p class="sheet-class"><span>Class</span> {profile.role}</p>
+      <p class="sheet-class">I'm {profile.name}, {profile.role}</p>
       <p class="sheet-bio">{profile.description}</p>
-      <div class="actions">
-        <a href="#skill" class="btn btn-primary">Start exploring</a>
-        <a href={profile.cvUrl} class="btn" download>Download CV</a>
-      </div>
       <SocialLinks profile={profile} />
     </div>
-
-    {
-      stats.length > 0 && (
-        <div class="sheet-stats">
-          <h2>Stats</h2>
-          {stats.map((s) => <StatBar label={s.category} level={s.level} />)}
-          <p class="note">Average skill level in each category</p>
-        </div>
-      )
-    }
   </div>
 </section>
