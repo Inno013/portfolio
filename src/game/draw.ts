@@ -87,7 +87,7 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
     scale = zoom * ratio;
     width = canvas.width / scale;
     height = canvas.height / scale;
-    ground = Math.round(height * (height > 230 ? 0.62 : 0.72));
+    ground = Math.round(height * (height > width ? 0.62 : 0.72));
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
@@ -175,7 +175,9 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
     layer(1, 58, (x, n) => {
       const at = x + chance(n + 70) * 26;
       const busy =
-        world.stops.some((s) => Math.abs(s.x - at) < 62) || world.gates.some((g) => at > g.x - 26 && at < g.x + 66);
+        world.stops.some((s) => Math.abs(s.x - at) < 62) ||
+        world.gates.some((g) => at > g.x - 26 && at < g.x + 66) ||
+        world.tokens.some((t) => t.y < 20 && Math.abs(t.x - at) < 24);
       if (busy || at < 6 || at > world.width) return;
       put(["pine", "oak", "bush", "pine", "lamp", "fence", "oak", "bench", "flowers", "bush"][Math.floor(chance(n + 5) * 10)], at);
     });
@@ -262,7 +264,7 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
     draw(state: State, dt: number) {
       if (!width) resize();
       clock += dt;
-      const lookAhead = state.facing * width * 0.12;
+      const lookAhead = state.facing * width * 0.2;
       const target = Math.max(0, Math.min(world.width - width, state.x - width / 2 + lookAhead));
       eye = Number.isNaN(eye) || calm.matches ? target : eye + (target - eye) * Math.min(1, dt * 5);
 

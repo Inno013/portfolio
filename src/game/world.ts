@@ -38,14 +38,14 @@ export function buildWorld({ groups, projects, milestones }: Content): World {
   // 2 Skill Road: tokens low and high in turn, one gate per category.
   world.steps.push(x);
   groups.forEach((group, g) => {
-    x += 80;
+    x += g ? 140 : 80; // room for a bug behind the gate
     group.skills.forEach((skill, i) => {
       world.tokens.push({ x, y: i % 2 ? HIGH : LOW, skill, group: g });
       x += 62;
     });
     x += 40;
     world.gates.push({ x, label: group.name });
-    if (g % 2 === 0) world.bugs.push({ x: x + 60, range: 14 });
+    if (g % 2 === 0) world.bugs.push({ x: x + 85, range: 16 });
   });
   x += 130;
 
