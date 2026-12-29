@@ -54,12 +54,12 @@ const KEYS: Record<string, Key> = {
   ArrowUp: "jump", KeyW: "jump", Space: "jump",
   Enter: "act", KeyE: "act",
 };
-const held = new Map<string | number, Key>(); // key code or pointer id
+const held = new Map<string | number, Key | undefined>(); // by key code or pointer id, undefined while a finger is between buttons
 let jumpPressed = -1;
 const JUMP_GRACE = 130; // ms a jump pressed just before landing still counts
 
 const playing = () => root.dataset.mode === "play" && !talk.open && !document.hidden;
-function press(source: string | number, key: Key) {
+function press(source: string | number, key?: Key) {
   if (held.get(source) === key) return;
   held.set(source, key);
   if (key === "jump") jumpPressed = performance.now();
@@ -86,9 +86,7 @@ const pad = $(".pad");
 const keyUnder = (e: PointerEvent) =>
   document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-key]")?.dataset.key as Key | undefined;
 function touch(e: PointerEvent) {
-  const key = keyUnder(e);
-  if (key) press(e.pointerId, key);
-  else held.delete(e.pointerId);
+  press(e.pointerId, keyUnder(e));
   showPad();
 }
 pad.addEventListener("pointerdown", (e) => {
