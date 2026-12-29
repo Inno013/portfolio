@@ -13,6 +13,21 @@ const last = stops.length - 1;
 // Percent positions on the map: evenly spaced, zigzagging between two rows.
 const points = stops.map((_, i) => ({ x: ((i + 0.5) / stops.length) * 100, y: i % 2 ? 34 : 70 }));
 const at = (i: number) => `--x:${points[i].x}%;--y:${points[i].y}%`;
+
+// Orthogonal stepped pixel road connecting stops with 90-degree corners (no angled dashes).
+const roadPoints = points
+  .flatMap((p, i) => {
+    if (i === 0) return [p];
+    const prev = points[i - 1];
+    const midX = (prev.x + p.x) / 2;
+    return [
+      { x: midX, y: prev.y },
+      { x: midX, y: p.y },
+      p,
+    ];
+  })
+  .map((p) => `${p.x},${p.y}`)
+  .join(" ");
 ---
 
 <section id="about" class="screen screen-map" data-loot="place:map" aria-labelledby="map-title">
@@ -32,12 +47,20 @@ const at = (i: number) => `--x:${points[i].x}%;--y:${points[i].y}%`;
             <div class="map" style={`--stops:${stops.length};${at(last)}`}>
               <div class="map-decor" aria-hidden="true">
                 <PixelArt sprite={sceneSprites.pine} class="map-tree map-tree-1" />
-                <PixelArt sprite={sceneSprites.oak} class="map-tree map-tree-2" />
-                <PixelArt sprite={sceneSprites.pine} class="map-tree map-tree-3" />
-                <PixelArt sprite={sceneSprites.oak} class="map-tree map-tree-4" />
+                <PixelArt sprite={sceneSprites.pond} class="map-pond" />
+                <PixelArt sprite={sceneSprites.oak} class="map-tree map-tree-3" />
+                <PixelArt sprite={sceneSprites.pine} class="map-tree map-tree-4" />
+                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-1" />
+                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-2" />
+                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-3" />
+                <PixelArt sprite={sceneSprites.tuft} class="map-tuft map-tuft-4" />
+                <PixelArt sprite={sceneSprites.flowers} class="map-flowers map-flowers-1" />
+                <PixelArt sprite={sceneSprites.flowers} class="map-flowers map-flowers-2" />
               </div>
-              <svg class="map-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} vector-effect="non-scaling-stroke" />
+              <svg class="map-road" viewBox="0 0 100 100" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+                <polyline class="map-road-edge" points={roadPoints} vector-effect="non-scaling-stroke" />
+                <polyline class="map-road-fill" points={roadPoints} vector-effect="non-scaling-stroke" />
+                <polyline class="map-road-stones" points={roadPoints} vector-effect="non-scaling-stroke" />
               </svg>
               <div role="tablist" aria-label="Stops, oldest to newest">
                 {stops.map((stop, i) => (

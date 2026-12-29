@@ -7,42 +7,43 @@ export interface Sprite {
   colors: Record<string, string>;
 }
 
-/** Original 16x20 courier hero with cap, scarf, travel tunic, and letter satchel. */
+/** Original 16x20 hooded courier hero in a mustard cloak with a letter satchel. */
 export const hero: Sprite = {
   colors: {
     o: "#121620", // pixel outline
-    c: "#c84f36", // courier cap & scarf
-    C: "#e87659", // cap highlight
-    h: "#4c2f1d", // chestnut hair
-    s: "#f2c195", // warm skin
-    S: "#d69c6d", // skin shade
+    m: "#d49a2a", // mustard cloak & hood
+    M: "#efc15a", // cloak highlight
+    d: "#8f6218", // cloak & hood shadow
+    h: "#2c2433", // dark hair fringe under hood
+    s: "#f0c49a", // warm skin
+    S: "#d49e72", // skin shade
     e: "#121620", // eyes
-    t: "#2b6f60", // courier tunic
-    T: "#479985", // tunic highlight
-    b: "#784824", // leather satchel & strap
-    B: "#a86b3a", // leather highlight
-    g: "#f0be4a", // brass buckle
+    t: "#385273", // slate-indigo travel tunic
+    T: "#55759c", // tunic highlight
+    b: "#5e3a20", // leather satchel & strap
+    B: "#8c5832", // leather highlight
     w: "#f8f1dc", // parchment letter peeking from satchel
-    p: "#2c3952", // travel trousers
-    k: "#3b2517", // boots
+    r: "#c9543e", // wax seal on letter
+    p: "#263042", // travel trousers
+    k: "#3b281c", // travel boots
   },
   rows: [
-    "....ooooooo.....",
-    "...oCCccccco....",
-    "..oCcccccccco...",
-    "..oocccccccooo..",
-    "...ohssssssho...",
-    "...osesSsseso...",
-    "...osssssssso...",
-    "....oSssssSo....",
-    "...ooccccccoo...",
-    "..oTbTTTTTTto...",
-    ".osTbbTTTTtTso..",
-    ".osTTbbTTttTwo..",
-    ".oS.oTbbtbBwo...",
-    "....oTTgbBBBo...",
-    "....oppppbBBo...",
-    "....oppppbbo....",
+    ".....ooooo......",
+    "....oMMmmmoo....",
+    "...oMMmmmmmdo...",
+    "..oMmdhhhhddmo..",
+    "..omdhsssshdmo..",
+    "..omdsessesdmo..",
+    "..omdssssssdmo..",
+    "...omdSssSdmo...",
+    "..ooMMddddMMoo..",
+    ".oMMmbtTTtmmMo..",
+    ".oMmmtbTTtmmmoo.",
+    ".ommmtTbTTtbwwo.",
+    ".osmmtTTbTbbwro.",
+    "..oomtTTtbBBwwo.",
+    "..oomppppbBBBo..",
+    "...odppppbbboo..",
     "....oppooppo....",
     "....oppooppo....",
     "...okkkookkko...",
@@ -52,28 +53,33 @@ export const hero: Sprite = {
 
 /** 12x12 pixel icons for navigation, theme toggle, and world map stops. */
 export const navIcons = {
-  // Courier cap emblem
+  // Hooded courier portrait in mustard cloak
   hero: {
     colors: {
       o: "var(--border-outer)",
-      c: "var(--terracotta)",
-      h: "var(--lamp-glow)",
-      w: "#f2c195",
-      s: "#d69c6d",
+      m: "#d49a2a",
+      M: "#efc15a",
+      d: "#8f6218",
+      h: "#2c2433",
+      s: "#f0c49a",
+      e: "#121620",
+      t: "#385273",
+      T: "#55759c",
+      b: "#5e3a20",
     },
     rows: [
-      "............",
       "....oooo....",
-      "...occcco...",
-      "..occhccco..",
-      "..occhhcco..",
-      ".ooccccccoo.",
+      "...oMMmmo...",
+      "..oMMmmmmo..",
+      ".oMmdhhddmo.",
+      ".omdssssdmo.",
+      ".omdessedmo.",
+      ".omdssssdmo.",
+      "..omddddmo..",
+      ".oMMmttmmMo.",
+      ".oMmbtTtmMo.",
+      ".ommttttmmo.",
       ".oooooooooo.",
-      "..oowwwwoo..",
-      "..owwoswwo..",
-      "...oossoo...",
-      "....oooo....",
-      "............",
     ],
   },
   // Armory gleaming blade
@@ -416,6 +422,55 @@ export const sceneSprites = {
       "....okko....",
       "...ookkoo...",
       "...oooooo...",
+    ],
+  },
+  tuft: {
+    colors: {
+      h: "var(--grass-hi)",
+      l: "var(--grass-lo)",
+    },
+    rows: [
+      "..h..h..",
+      ".hh.hh..",
+      "h.hhh.h.",
+      ".llllll.",
+    ],
+  },
+  flowers: {
+    colors: {
+      w: "var(--paper)",
+      y: "var(--lamp-glow)",
+      p: "var(--terracotta)",
+      h: "var(--grass-hi)",
+      l: "var(--grass-lo)",
+    },
+    rows: [
+      "..w....p..",
+      ".wyw..pyp.",
+      "..w....p..",
+      "..h.h..h..",
+      ".hhhh.hh..",
+      "..ll..ll..",
+    ],
+  },
+  pond: {
+    colors: {
+      g: "var(--grass-lo)",
+      e: "var(--water-edge)",
+      w: "var(--water)",
+      h: "var(--water-hi)",
+      r: "var(--tree-hi)",
+    },
+    rows: [
+      ".....gggggggggg.....",
+      "...ggeewwwwwwweegg..",
+      "..geewwhhwwwwwwweeg.",
+      ".gewwwwwwwwwwwwwwerg",
+      ".gewwwwwwwwwhhwwwerg",
+      ".gewwwwwwwwwwwwwwerg",
+      "..geewhhwwwwwwwweeg.",
+      "...ggeewwwwwwweegg..",
+      ".....gggggggggg.....",
     ],
   },
 } satisfies Record<string, Sprite>;

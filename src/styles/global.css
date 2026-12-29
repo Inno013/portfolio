@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Pixelify Sans";
-  src: url("/fonts/pixelify-sans-latin-600.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: "Jersey 15";
+  src: url("/fonts/jersey-15-latin.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -14,7 +14,7 @@
 :root {
   color-scheme: dark;
 
-  --font-pixel: "Pixelify Sans", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-pixel: "Jersey 15", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Core surfaces */
@@ -58,7 +58,11 @@
   --grass: #23423a;
   --grass-hi: #2e564a;
   --grass-lo: #1a332d;
+  --water: #2a5373;
+  --water-hi: #4d86a8;
+  --water-edge: #1c384f;
   --path: #7b6349;
+  --path-hi: #9a7e5e;
   --path-edge: #463727;
   --tree-dark: #152b27;
   --tree-mid: #23493f;
@@ -118,8 +122,12 @@ html.day {
   --grass: #7eb366;
   --grass-hi: #96c97b;
   --grass-lo: #659950;
+  --water: #569bc4;
+  --water-hi: #9ad1eb;
+  --water-edge: #387296;
   --path: #d2ab74;
-  --path-edge: #9b7444;
+  --path-hi: #e7c896;
+  --path-edge: #8d683b;
   --tree-dark: #28573a;
   --tree-mid: #3c7d4e;
   --tree-hi: #5ca364;
@@ -183,7 +191,9 @@ h2,
 h3,
 h4 {
   font-family: var(--font-pixel);
-  line-height: 1.2;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.12;
   letter-spacing: 0.02em;
   color: var(--ink);
   margin: 0;
@@ -260,7 +270,7 @@ svg {
 
 .screen-place {
   font-family: var(--font-pixel);
-  font-size: 0.875rem;
+  font-size: 1.1rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent);
@@ -280,7 +290,7 @@ svg {
 }
 
 .screen-head h2 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-size: clamp(1.9rem, 5vw, 2.55rem);
 }
 
 .screen-hint {
@@ -309,10 +319,11 @@ svg {
   gap: 0.5rem;
   min-height: 44px;
   min-width: 44px;
-  padding: 0.625rem 1rem;
+  padding: 0.55rem 1.05rem;
   font-family: var(--font-pixel);
-  font-size: 0.95rem;
-  line-height: 1.2;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
   text-decoration: none;
   color: var(--ink);
   background-color: var(--bg-slot);
@@ -360,10 +371,11 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.2rem 0.5rem;
+  padding: 0.15rem 0.55rem;
   font-family: var(--font-pixel);
-  font-size: 0.8rem;
-  line-height: 1.2;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
   color: var(--ink);
   background-color: var(--bg-slot);
   border: 2px solid var(--border-frame);
@@ -436,7 +448,8 @@ svg {
   flex: 1 1 auto;
   text-decoration: none;
   font-family: var(--font-pixel);
-  font-size: 0.95rem;
+  font-size: 1.18rem;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
@@ -462,7 +475,8 @@ svg {
 
 .hud-progress-text {
   font-family: var(--font-pixel);
-  font-size: 0.75rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
   line-height: 1;
   color: var(--ink-muted);
   display: flex;
@@ -472,7 +486,7 @@ svg {
 
 .hud-progress-text b {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -560,13 +574,14 @@ html.day .hud-theme .icon-night {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
+  gap: 0.15rem;
   min-height: var(--places-h);
   min-width: 44px;
-  padding: 0.35rem 0.15rem;
+  padding: 0.3rem 0.1rem;
   text-decoration: none;
   font-family: var(--font-pixel);
-  font-size: 0.72rem;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
   line-height: 1;
   color: var(--ink-muted);
   border-right: 1px solid var(--border-frame-lo);
@@ -817,10 +832,16 @@ html:not(.day) .scenery-lamp {
 }
 
 .sheet-portrait {
+  position: relative;
   width: 7.5rem;
   height: 7.5rem;
   margin: 0 auto;
-  background-color: var(--bg-slot);
+  background: linear-gradient(
+    to bottom,
+    var(--sky-mid) 0 64%,
+    var(--grass-hi) 64% 70%,
+    var(--grass) 70% 100%
+  );
   border: 2px solid var(--border-outer);
   box-shadow:
     inset 2px 2px 0 var(--border-frame-hi),
@@ -830,13 +851,25 @@ html:not(.day) .scenery-lamp {
   overflow: hidden;
 }
 
+.portrait-fallback {
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  padding: 0.45rem 0.5rem 0.2rem;
+  filter: drop-shadow(0 3px 0 var(--border-outer));
+}
+
 .sheet-portrait img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 4px;
+  z-index: 1;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
   object-fit: cover;
-  background-color: var(--bg-hover);
+  background-color: var(--bg-slot);
   font-family: var(--font-pixel);
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: var(--ink-muted);
   text-align: center;
 }
@@ -852,16 +885,17 @@ html:not(.day) .scenery-lamp {
   align-self: flex-start;
   position: relative;
   font-family: var(--font-pixel);
-  font-size: 0.9rem;
-  line-height: 1.3;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
   color: var(--accent);
   background-color: var(--bg-slot);
   border: 2px solid var(--border-frame);
-  padding: 0.35rem 0.75rem;
+  padding: 0.3rem 0.75rem;
 }
 
 .sheet-main h1 {
-  font-size: clamp(1.65rem, 5vw, 2.35rem);
+  font-size: clamp(2.1rem, 6vw, 3rem);
 }
 
 .sheet-class {
@@ -870,15 +904,16 @@ html:not(.day) .scenery-lamp {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-pixel);
-  font-size: 1rem;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
 .sheet-class span {
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  padding: 0.2rem 0.45rem;
+  padding: 0.15rem 0.5rem;
   background-color: var(--accent);
   color: var(--accent-ink);
   border: 2px solid var(--border-outer);
@@ -899,7 +934,7 @@ html:not(.day) .scenery-lamp {
 }
 
 .sheet-stats h2 {
-  font-size: 1.1rem;
+  font-size: 1.35rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--accent);
@@ -925,16 +960,18 @@ html:not(.day) .scenery-lamp {
 
 .stat-label {
   font-family: var(--font-pixel);
-  font-size: 0.95rem;
-  line-height: 1.2;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
   color: var(--ink);
   overflow-wrap: break-word;
 }
 
 .stat-value {
   font-family: var(--font-pixel);
-  font-size: 0.9rem;
-  line-height: 1.2;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
@@ -991,9 +1028,10 @@ html:not(.day) .scenery-lamp {
   align-items: center;
   gap: 0.45rem;
   min-height: 44px;
-  padding: 0.45rem 0.75rem;
+  padding: 0.4rem 0.75rem;
   font-family: var(--font-pixel);
-  font-size: 0.85rem;
+  font-size: 1.08rem;
+  letter-spacing: 0.02em;
   text-decoration: none;
   color: var(--ink);
   background-color: var(--bg-slot);
@@ -1036,17 +1074,17 @@ html:not(.day) .scenery-lamp {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--border-frame-lo);
 }
 
 .chest-count {
   font-family: var(--font-pixel);
-  font-size: 0.8rem;
-  min-width: 1.75rem;
+  font-size: 1rem;
+  min-width: 1.85rem;
   text-align: center;
-  padding: 0.15rem 0.45rem;
+  padding: 0.1rem 0.45rem;
   background-color: var(--bg-slot);
   color: var(--accent);
   border: 2px solid var(--border-outer);
@@ -1098,7 +1136,7 @@ html:not(.day) .scenery-lamp {
   top: 4px;
   right: 5px;
   font-family: var(--font-pixel);
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   line-height: 1;
   color: var(--found-border);
 }
@@ -1160,7 +1198,7 @@ dialog.inspect::backdrop {
 }
 
 dialog.inspect h3 {
-  font-size: 1rem;
+  font-size: 1.25rem;
   color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1264,7 +1302,7 @@ dialog.inspect form .btn {
 }
 
 .quest summary h3 {
-  font-size: 1.15rem;
+  font-size: 1.45rem;
   margin-right: auto;
 }
 
@@ -1298,7 +1336,7 @@ dialog.inspect form .btn {
 }
 
 .gear h4 {
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
@@ -1314,9 +1352,10 @@ dialog.inspect form .btn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.6rem;
+  padding: 0.25rem 0.6rem;
   font-family: var(--font-pixel);
-  font-size: 0.82rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
   background-color: var(--bg-elevated);
   border: 2px solid var(--border-outer);
   color: var(--ink);
@@ -1342,8 +1381,9 @@ dialog.inspect form .btn {
 
 .tags li {
   font-family: var(--font-pixel);
-  font-size: 0.78rem;
-  padding: 0.2rem 0.5rem;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.55rem;
   color: var(--ink-muted);
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-frame-lo);
@@ -1371,20 +1411,13 @@ dialog.inspect form .btn {
 
 .map {
   position: relative;
-  height: 16.5rem;
-  min-width: max(100%, calc(var(--stops, 1) * 58px));
-  /* Pixel-art meadow tile ground */
+  height: 18.5rem;
+  min-width: max(100%, calc(var(--stops, 1) * 68px));
+  /* Calm pixel overworld meadow */
   background-color: var(--grass);
-  background-image:
-    linear-gradient(
-      90deg,
-      var(--grass-hi) 0 4px,
-      transparent 4px 28px,
-      var(--grass-lo) 28px 32px,
-      transparent 32px 64px
-    ),
-    repeating-conic-gradient(var(--grass) 0% 25%, var(--grass-lo) 0% 50%);
-  background-size: 64px 32px, 32px 32px;
+  box-shadow:
+    inset 0 6px 0 var(--grass-lo),
+    inset 0 -6px 0 var(--grass-lo);
   overflow: hidden;
 }
 
@@ -1399,27 +1432,73 @@ dialog.inspect form .btn {
   position: absolute;
   width: 28px;
   height: auto;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .map-tree-1 {
   top: 8px;
-  left: 3%;
-}
-
-.map-tree-2 {
-  bottom: 8px;
-  left: 28%;
+  left: 2%;
 }
 
 .map-tree-3 {
   top: 10px;
-  right: 26%;
+  right: 22%;
 }
 
 .map-tree-4 {
-  bottom: 8px;
-  right: 3%;
+  bottom: 10px;
+  right: 2%;
+}
+
+.map-pond {
+  position: absolute;
+  bottom: 10px;
+  left: 24%;
+  width: 56px;
+  height: auto;
+}
+
+.map-tuft {
+  position: absolute;
+  width: 16px;
+  height: auto;
+  opacity: 0.85;
+}
+
+.map-tuft-1 {
+  top: 22%;
+  left: 16%;
+}
+
+.map-tuft-2 {
+  top: 52%;
+  left: 44%;
+}
+
+.map-tuft-3 {
+  bottom: 18%;
+  left: 64%;
+}
+
+.map-tuft-4 {
+  top: 20%;
+  right: 8%;
+}
+
+.map-flowers {
+  position: absolute;
+  width: 20px;
+  height: auto;
+}
+
+.map-flowers-1 {
+  bottom: 14%;
+  left: 38%;
+}
+
+.map-flowers-2 {
+  top: 18%;
+  left: 56%;
 }
 
 .map-road {
@@ -1433,11 +1512,25 @@ dialog.inspect form .btn {
 
 .map-road polyline {
   fill: none;
+  stroke-linejoin: miter;
+  stroke-linecap: square;
+}
+
+.map-road-edge {
+  stroke: var(--path-edge);
+  stroke-width: 14;
+}
+
+.map-road-fill {
   stroke: var(--path);
-  stroke-width: 10;
-  stroke-dasharray: 10 6;
-  stroke-linejoin: bevel;
-  filter: drop-shadow(0 3px 0 var(--path-edge));
+  stroke-width: 8;
+}
+
+.map-road-stones {
+  stroke: var(--path-hi);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+  opacity: 0.55;
 }
 
 .stop {
@@ -1511,13 +1604,14 @@ dialog.inspect form .btn {
 }
 
 .stop-icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 .stop-year {
   font-family: var(--font-pixel);
-  font-size: 0.72rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -1527,9 +1621,9 @@ dialog.inspect form .btn {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: 32px;
-  height: 40px;
-  translate: -50% -142%;
+  width: 30px;
+  height: 38px;
+  translate: -50% calc(-100% - 34px);
   pointer-events: none;
   z-index: 5;
   transition:
@@ -1584,12 +1678,13 @@ dialog.inspect form .btn {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-pixel);
-  font-size: 0.875rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
   color: var(--accent);
 }
 
 .panel h3 {
-  font-size: 1.25rem;
+  font-size: 1.55rem;
 }
 
 .panel-place {
@@ -1598,7 +1693,8 @@ dialog.inspect form .btn {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-pixel);
-  font-size: 0.95rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
   color: var(--ink-muted);
 }
 
@@ -1653,7 +1749,8 @@ dialog.inspect form .btn {
 
 .field label {
   font-family: var(--font-pixel);
-  font-size: 0.9rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
@@ -1684,7 +1781,12 @@ dialog.inspect form .btn {
 .form-status {
   font-size: 1rem;
   line-height: 1.5;
-  min-height: 1.5rem;
+}
+
+.form-status:empty {
+  margin-top: -1rem;
+  height: 0;
+  overflow: hidden;
 }
 
 .form-status[data-ok="true"] {
@@ -1721,7 +1823,7 @@ dialog.inspect form .btn {
 }
 
 .contact-links h3 {
-  font-size: 1.15rem;
+  font-size: 1.4rem;
 }
 
 .post-mailbox {
@@ -1761,8 +1863,9 @@ dialog.inspect form .btn {
 
 .toast p {
   font-family: var(--font-pixel);
-  font-size: 0.95rem;
-  line-height: 1.35;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
 }
 
 .toast[data-show] {
@@ -1804,7 +1907,8 @@ dialog.inspect form .btn {
 
 .footer p {
   font-family: var(--font-pixel);
-  font-size: 0.9rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
 }
 
 /* ==========================================================================
@@ -1885,7 +1989,7 @@ dialog.inspect form .btn {
   }
 
   .hud-name {
-    font-size: 1.05rem;
+    font-size: 1.3rem;
   }
 
   .hud-progress {
@@ -1914,7 +2018,7 @@ dialog.inspect form .btn {
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 0.9rem;
-    font-size: 0.9rem;
+    font-size: 1.15rem;
     border-right: 0;
     border: 2px solid transparent;
   }
@@ -1998,7 +2102,7 @@ dialog.inspect form .btn {
   }
 
   .map {
-    height: 17.5rem;
+    height: 19.5rem;
   }
 
   .post {
