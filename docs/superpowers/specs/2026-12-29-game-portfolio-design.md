@@ -29,6 +29,9 @@ skill gates; people must enjoy it and get the message; no skill scores; projects
   One key or tap continues. Driving back and pressing the action button opens it again.
 - The step list in the top bar is also fast travel, so someone in a hurry can jump to Projects or Contact.
 - Progress in the trip is kept for the visit and offered as "Continue" on the title screen.
+- A step gets its tick when it was driven, not when fast travel skipped it. Only a complete trip ends with "200 OK".
+- The skill counter opens the bag: every collected and missing skill with where it was used. "Read" in the header leads
+  to the normal page at any time.
 
 ## For people who don't play
 

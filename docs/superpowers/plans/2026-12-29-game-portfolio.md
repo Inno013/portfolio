@@ -29,12 +29,12 @@ Everything under "Constraints", "Content rules" and "Not included" in the spec. 
 
 - [x] **1 Game data (Claude).** `journey`, `mentions`, `Project.status`.
 - [x] **2 First visual layer (Antigravity).** Palettes, window frames, font, courier. The page-only screens are replaced.
-- [ ] **3 Content (Claude).** Remove skill levels. `Project.images: string[]`, `projectImages()` for build-time pictures.
-- [ ] **4 Simulation (Claude, test first).** `src/game/world.ts`: `buildWorld(content): World`. `src/game/sim.ts`:
+- [x] **3 Content (Claude).** Remove skill levels. `Project.images: string[]`, `projectImages()` for build-time pictures.
+- [x] **4 Simulation (Claude, test first).** `src/game/world.ts`: `buildWorld(content): World`. `src/game/sim.ts`:
       `step(world, state, input, dt): GameEvent[]`. No DOM, no canvas.
-- [ ] **5 Shell (Claude).** `src/game/main.ts` (loop, input, dialogs, fast travel), `src/game/draw.ts`, title screen, read view.
-- [ ] **6 Art and interface (Antigravity).** Sprites named in `src/lib/sprites.ts`, scenery, title screen, HUD, touch
+- [x] **5 Shell (Claude).** `src/game/main.ts` (loop, input, dialogs, fast travel), `src/game/draw.ts`, title screen, read view.
+- [x] **6 Art and interface (Antigravity).** Sprites named in `src/lib/sprites.ts`, scenery, title screen, HUD, touch
       buttons, text windows, read view styling.
-- [ ] **7 Verification (Claude).** A scripted full play-through on phone and desktop sizes, frame time, budgets, docs.
-- [ ] **8 Review (fresh Antigravity, read-only)**, then fixes by Claude.
+- [x] **7 Verification (Claude).** A scripted full play-through on phone and desktop sizes, frame time, budgets, docs.
+- [x] **8 Review (fresh Antigravity, read-only)**, then fixes by Claude.
 - [ ] **9 Pull request (Claude).** Push the branch, open it against `main`, do not merge.
