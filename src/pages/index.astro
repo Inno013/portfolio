@@ -13,6 +13,7 @@ import {
   getExperiences,
   getEducation,
 } from "../lib/notion";
+import { categoryStats, journey } from "../lib/game";
 
 // Fetch all data at build time (SSG)
 const [profile, skills, projects, experiences, education] = await Promise.all([
@@ -23,6 +24,7 @@ const [profile, skills, projects, experiences, education] = await Promise.all([
   getEducation(),
 ]);
 
+const stats = categoryStats(skills);
 const formspreeId = import.meta.env.FORMSPREE_ID ?? "";
 ---
 
@@ -30,22 +32,35 @@ const formspreeId = import.meta.env.FORMSPREE_ID ?? "";
   title={`${profile.name} — ${profile.role}`}
   description={profile.description.slice(0, 160)}
 >
-  <Header />
+  <Header name={profile.name} />
   <main>
-    <HeroSection profile={profile} />
-    <SkillsSection skills={skills} />
-    <ProjectsSection projects={projects} />
-    <CareerEducationSection experiences={experiences} education={education} />
+    <HeroSection profile={profile} stats={stats} />
+    <SkillsSection stats={stats} projects={projects} experiences={experiences} />
+    <ProjectsSection projects={projects} skills={skills} />
+    <CareerEducationSection stops={journey(experiences, education)} />
     <ContactSection profile={profile} formspreeId={formspreeId} />
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-pr-green/10 py-8 text-center">
-    <p class="text-white/40 dark:text-black/50 text-sm">
-      © {new Date().getFullYear()} <span class="text-pr-green dark:text-pr-magenta">{profile.name}</span>.
-    </p>
-    <p class="text-white/60 dark:text-black/70 text-sm">
-      Designed & developed with passion.
-    </p>
+  <div id="toast" class="toast" role="status">
+    <p></p>
+    <a href="#contact" class="btn">Send a letter</a>
+  </div>
+
+  <footer class="footer">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
   </footer>
+
+  <script>
+    import "../scripts/run";
+  </script>
 </Layout>
+
+<style is:global>
+  /* Behaviour, not looks: a hidden toast can't be focused, and its link belongs to the finish message only. */
+  .toast:not([data-show]) {
+    visibility: hidden;
+  }
+  .toast:not(.toast-done) a {
+    display: none;
+  }
+</style>

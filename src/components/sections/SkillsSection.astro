@@ -1,86 +1,68 @@
 ---
-import type { Skill } from "../../types/index";
-import { getSkillSvg } from "../../lib/skillIcons";
+import type { Experience, Project } from "../../types/index";
+import type { categoryStats } from "../../lib/game";
+import { getSkillSvg, mentions } from "../../lib/skillIcons";
+import StatBar from "../StatBar.astro";
 
 export interface Props {
-  skills: Skill[];
+  stats: ReturnType<typeof categoryStats>;
+  projects: Project[];
+  experiences: Experience[];
 }
 
-const { skills } = Astro.props;
+const { stats, projects, experiences } = Astro.props;
 
-const grouped = skills.reduce(
-  (acc, skill) => {
-    if (!acc[skill.category]) acc[skill.category] = [];
-    acc[skill.category].push(skill);
-    return acc;
-  },
-  {} as Record<string, Skill[]>
-);
-
-const categories = Object.keys(grouped).sort();
+// Where a skill was used, read from the project and experience texts.
+const usedIn = (skill: string) => [
+  ...projects.filter((p) => mentions([p.description, ...p.tags].join(", "), skill)).map((p) => p.title),
+  ...experiences.filter((e) => mentions(e.description, skill)).map((e) => `${e.role}, ${e.company}`),
+];
 ---
 
-<section id="skill" class="py-24 relative overflow-hidden">
-  <div class="absolute top-0 left-1/4 w-64 h-64 bg-pr-green/5 rounded-full blur-3xl pointer-events-none"></div>
-  <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-pr-green/3 rounded-full blur-3xl pointer-events-none"></div>
-
-  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Section Header -->
-    <div class="text-center mb-16">
-      <p class="text-pr-green dark:text-pr-magenta text-sm font-semibold tracking-widest uppercase mb-3">What I know</p>
-      <h2 class="text-3xl md:text-4xl font-bold text-foreground mb-4">Technical Skills</h2>
-      <div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-pr-green dark:via-pr-magenta to-transparent mx-auto"></div>
-    </div>
-
-    {categories.map((category) => (
-      <div class="mb-12">
-        <div class="flex items-center gap-3 mb-6">
-          <span class="text-pr-green dark:text-pr-magenta font-semibold text-base">{category}</span>
-          <div class="flex-1 h-px bg-pr-green/20 dark:bg-pr-magenta/20"></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {grouped[category].map((skill) => (
-            <div class="group relative bg-sr-black dark:bg-pr-green/8 border border-pr-green/10 hover:border-pr-green/40 dark:border-pr-magenta/10 dark:hover:border-pr-magenta/40 rounded-xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-pr-green/10">
-              <div class="flex items-center gap-3 mb-4">
-                <span class="w-7 h-7 shrink-0 text-pr-green dark:text-pr-magenta" set:html={getSkillSvg(skill.name, "w-full h-full")} />
-                <span class="text-foreground font-medium text-sm">{skill.name}</span>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex justify-between text-xs">
-                  <span class="text-foreground/50">Proficiency</span>
-                  <span class="text-pr-green dark:text-pr-magenta font-semibold">{skill.level}%</span>
-                </div>
-                <div class="w-full h-1.5 bg-foreground/5 rounded-full overflow-hidden">
-                  <div
-                    class="h-full bg-gradient-to-r from-pr-green to-sr-green dark:from-pr-magenta dark:to-tr-magenta rounded-full transition-all duration-1000 skill-bar"
-                    style={`--target-width: ${skill.level}%; width: 0%`}
-                  ></div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    ))}
+<section id="skill" class="screen screen-skills" data-loot="place:skills" aria-labelledby="skill-title">
+  <div class="screen-head">
+    <p class="screen-place">Armory</p>
+    <h2 id="skill-title">Skills</h2>
+    <p class="screen-hint">Pick an item to see where it was used.</p>
   </div>
+
+  {stats.length === 0 && <p class="window empty">The armory is being restocked.</p>}
+
+  <div class="chests">
+    {
+      stats.map((group) => (
+        <div class="window chest">
+          <h3 class="chest-title">
+            {group.category} <span class="chest-count">{group.skills.length}</span>
+          </h3>
+          <ul class="slots">
+            {group.skills.map((skill) => (
+              <li>
+                <button
+                  type="button"
+                  class="slot"
+                  data-inspect
+                  data-loot={`gear:${group.category}`}
+                  data-label={`${group.category} gear`}
+                  data-category={group.category}
+                  data-used={JSON.stringify(usedIn(skill.name))}
+                >
+                  <span class="slot-icon" set:html={getSkillSvg(skill.name).replace('role="img"', 'aria-hidden="true"')} />
+                  <StatBar label={skill.name} level={skill.level} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+
+  <dialog id="inspect" class="window inspect" aria-labelledby="inspect-category">
+    <p id="inspect-category" class="screen-place"></p>
+    <div class="inspect-item"></div>
+    <h3>Used in</h3>
+    <ul class="inspect-used"></ul>
+    <form method="dialog"><button class="btn btn-primary">Close</button></form>
+  </dialog>
 </section>
-
-<script>
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const bars = entry.target.querySelectorAll<HTMLElement>(".skill-bar");
-          bars.forEach((bar) => {
-            const target = bar.style.getPropertyValue("--target-width");
-            bar.style.width = target;
-          });
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.1 }
-  );
-
-  document.querySelectorAll("#skill").forEach((el) => observer.observe(el));
-</script>

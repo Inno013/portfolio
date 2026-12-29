@@ -43,20 +43,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={image} />
 
-    <!-- Theme init: prevent FOUC, dark by default -->
+    <!-- Runs before first paint: night is the default, and .js turns on the interactive layout -->
     <script is:inline>
-      (function() {
-        const saved = localStorage.getItem('theme');
-        const theme = saved ?? 'dark';
-        if (theme === 'dark') {
-          document.documentElement.classList.remove('dark');
-        } else {
-          document.documentElement.classList.add('dark');
-        }
-      })();
+      document.documentElement.classList.add("js");
+      try {
+        if (localStorage.getItem("world") === "day") document.documentElement.classList.add("day");
+      } catch {}
     </script>
   </head>
-  <body class="bg-background text-foreground antialiased">
+  <body>
     <slot />
   </body>
 </html>

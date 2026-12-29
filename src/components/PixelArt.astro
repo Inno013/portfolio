@@ -1,0 +1,24 @@
+---
+import type { Sprite } from "../lib/sprites";
+
+export interface Props {
+  sprite: Sprite;
+  class?: string;
+}
+
+const { sprite, class: className } = Astro.props;
+
+// One <rect> per run of equal pixels keeps the markup small.
+const rects = sprite.rows.flatMap((row, y) =>
+  [...row.matchAll(/([^.])\1*/g)].map((run) => ({ x: run.index, y, width: run[0].length, fill: sprite.colors[run[1]] })),
+);
+---
+
+<svg
+  class={className}
+  viewBox={`0 0 ${sprite.rows[0].length} ${sprite.rows.length}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {rects.map((r) => <rect x={r.x} y={r.y} width={r.width} height="1" style={`fill:${r.fill}`} />)}
+</svg>
