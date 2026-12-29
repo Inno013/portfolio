@@ -36,7 +36,7 @@ const { profile } = Astro.props;
     <div class="actions">
       <a href="#play" class="btn btn-primary" id="play">Start the trip</a>
       <a href="#skill" class="btn" id="read">Read without playing</a>
-      <a href={profile.cvUrl} class="btn" download>Download CV</a>
+      <a href={profile.cvUrl} class="btn" target="_blank" rel="noopener" download>Download CV</a>
     </div>
   </div>
 

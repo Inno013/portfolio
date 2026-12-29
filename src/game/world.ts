@@ -41,7 +41,7 @@ export function buildWorld({ groups, projects, milestones }: Content): World {
     x += g ? 140 : 80; // room for a bug behind the gate
     group.skills.forEach((skill, i) => {
       world.tokens.push({ x, y: i % 2 ? HIGH : LOW, skill, group: g });
-      x += 62;
+      x += 56;
     });
     x += 40;
     world.gates.push({ x, label: group.name });

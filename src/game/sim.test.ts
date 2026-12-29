@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type GameEvent, nearStop, restore, start, step, travel } from "./sim.ts";
+import { bugX, doneSteps, type GameEvent, nearStop, restore, start, step, travel } from "./sim.ts";
 import { buildWorld, type Content } from "./world.ts";
 
 const content: Content = {
@@ -103,7 +103,7 @@ test("a jump reaches the high tokens and comes back down to the road", () => {
 test("landing on a bug squashes it, driving into one bounces back", () => {
   const world = buildWorld(content);
   const bug = world.bugs[0];
-  const above = Object.assign(start(world), { x: bug.x, y: 30, vy: -60 });
+  const above = Object.assign(start(world), { x: bugX(bug, 0), y: 30, vy: -60 });
   assert.ok(types(play(world, above, idle, (e) => e.length > 0, 120)).includes("squash"));
   assert.equal(above.bugs[0], false);
 
@@ -142,4 +142,18 @@ test("a saved trip continues, and one that no longer fits the content starts ove
   const changed = buildWorld({ ...content, groups: [] });
   assert.deepEqual(restore(changed, JSON.stringify(state)), null);
   for (const bad of [null, "", "{broken", "[]", '{"x":"far"}']) assert.equal(restore(world, bad), null);
+});
+
+test("a step counts as done when it was driven, not when it was skipped", () => {
+  const world = buildWorld(content);
+  const isPost = (events: GameEvent[]) => events.some((e) => e.type === "stop" && e.id === "post");
+  const skipped = start(world);
+  travel(world, skipped, 4);
+  play(world, skipped, right, isPost);
+  assert.deepEqual(doneSteps(world, skipped), [false, false, false, false, true]);
+
+  // Going back for the rest, the post office opens again at the end.
+  travel(world, skipped, 0);
+  play(world, skipped, right, isPost);
+  assert.deepEqual(doneSteps(world, skipped), [true, true, true, true, true]);
 });

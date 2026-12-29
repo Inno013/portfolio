@@ -45,6 +45,7 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : "#";
     <div class="window contact-links">
       <h3>Other ways to reach me</h3>
       <SocialLinks profile={profile} />
+      <a href={profile.cvUrl} class="btn" target="_blank" rel="noopener" download>Download CV</a>
       <PixelArt sprite={sceneSprites.mailbox} class="post-mailbox" />
     </div>
   </div>

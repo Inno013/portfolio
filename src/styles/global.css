@@ -56,9 +56,6 @@
   --grass: #23423a;
   --grass-hi: #2e564a;
   --grass-lo: #1a332d;
-  --water: #2a5373;
-  --water-hi: #4d86a8;
-  --water-edge: #1c384f;
   --path: #7b6349;
   --path-hi: #9a7e5e;
   --path-edge: #463727;
@@ -101,7 +98,7 @@ html.day {
 
   --accent: #9c4d0e;
   --accent-ink: #fffaf0;
-  --accent-hover: #b85d14;
+  --accent-hover: #ad5510;
   --leaf: #236b46;
   --leaf-hi: #429c6c;
   --leaf-lo: #174b30;
@@ -120,9 +117,6 @@ html.day {
   --grass: #7eb366;
   --grass-hi: #96c97b;
   --grass-lo: #659950;
-  --water: #569bc4;
-  --water-hi: #9ad1eb;
-  --water-edge: #387296;
   --path: #d2ab74;
   --path-hi: #e7c896;
   --path-edge: #8d683b;
@@ -469,10 +463,18 @@ svg {
   flex-shrink: 0;
 }
 
-.hud-play {
+.hud-play,
+.hud-read {
   flex-shrink: 0;
   padding: 0.3rem 0.85rem;
   font-size: 1.15rem;
+}
+
+.hud-read {
+  margin-left: auto;
+}
+
+.hud-play {
   background-color: var(--accent);
   color: var(--accent-ink);
   box-shadow:
@@ -644,13 +646,13 @@ html[data-mode="play"] .place[aria-current]::before {
   bottom: 0;
 }
 
-/* Passed steps in play mode (every step before the current aria-current="step") */
-html[data-mode="play"] .place:has(~ .place[aria-current="step"]) {
+/* Finished steps in play mode */
+html[data-mode="play"] .place[data-done]:not([aria-current]) {
   background-color: var(--found-bg);
   color: var(--ink);
 }
 
-html[data-mode="play"] .place:has(~ .place[aria-current="step"])::before {
+html[data-mode="play"] .place[data-done]:not([aria-current])::before {
   content: "";
   position: absolute;
   left: 0;
@@ -660,8 +662,9 @@ html[data-mode="play"] .place:has(~ .place[aria-current="step"])::before {
   background-color: var(--leaf);
 }
 
-html[data-mode="play"] .place:has(~ .place[aria-current="step"])::after {
+html[data-mode="play"] .place[data-done]::after {
   content: "✓";
+  content: "✓" / "done";
   position: absolute;
   top: 2px;
   right: 3px;
@@ -1163,6 +1166,10 @@ html[data-mode="title"] #play {
 
 .bag {
   flex-shrink: 0;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  pointer-events: auto;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1202,76 +1209,74 @@ html[data-mode="title"] #play {
   transform: translate(-50%, 0);
 }
 
-/* Touch controls: ONLY on touch devices with no hover & coarse pointer */
+/* Touch controls: the game sets data-touch, at once on phones and at the first touch elsewhere */
 .pad {
   display: none;
 }
 
-@media (hover: none) and (pointer: coarse) {
-  .pad {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 10;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding:
-      0
-      max(0.65rem, env(safe-area-inset-right, 0px))
-      max(0.75rem, env(safe-area-inset-bottom, 0px))
-      max(0.65rem, env(safe-area-inset-left, 0px));
-    pointer-events: none;
-  }
+.game[data-touch] .pad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding:
+    0
+    max(0.65rem, env(safe-area-inset-right, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px))
+    max(0.65rem, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
 
-  .pad-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    pointer-events: auto;
-  }
+.pad-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
 
-  .pad-key {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 68px;
-    min-height: 68px;
-    padding: 0 0.65rem;
-    font-family: var(--font-pixel);
-    font-size: 1.35rem;
-    letter-spacing: 0.02em;
-    line-height: 1;
-    color: var(--ink);
-    background-color: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
-    border: 2px solid var(--border-outer);
-    box-shadow:
-      inset 2px 2px 0 var(--border-frame-hi),
-      inset -2px -2px 0 var(--border-frame-lo),
-      3px 3px 0 var(--shadow-hard);
-    backdrop-filter: blur(2px);
-    -webkit-tap-highlight-color: transparent;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
+.pad-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  min-height: 68px;
+  padding: 0 0.65rem;
+  font-family: var(--font-pixel);
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--ink);
+  background-color: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+  border: 2px solid var(--border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--border-frame-hi),
+    inset -2px -2px 0 var(--border-frame-lo),
+    3px 3px 0 var(--shadow-hard);
+  backdrop-filter: blur(2px);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-  .pad-key[data-key="act"] {
-    background-color: color-mix(in srgb, var(--accent) 88%, transparent);
-    color: var(--accent-ink);
-  }
+.pad-key[data-key="act"] {
+  background-color: color-mix(in srgb, var(--accent) 88%, transparent);
+  color: var(--accent-ink);
+}
 
-  .pad-key[data-down] {
-    background-color: var(--accent);
-    color: var(--accent-ink);
-    transform: translate(2px, 2px);
-    box-shadow:
-      inset 2px 2px 0 rgba(0, 0, 0, 0.3),
-      inset -2px -2px 0 rgba(255, 255, 255, 0.35),
-      1px 1px 0 var(--shadow-hard);
-  }
+.pad-key[data-down] {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.3),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.35),
+    1px 1px 0 var(--shadow-hard);
 }
 
 /* RPG Text Dialog (#talk) */
@@ -1394,8 +1399,20 @@ dialog.talk::backdrop {
 }
 
 .talk-body .letter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
   padding-top: 0.25rem;
   overflow: visible;
+}
+
+.talk-body .letter > :not(.field:nth-child(-n + 2)) {
+  grid-column: 1 / -1;
+}
+
+.talk-body .letter textarea {
+  min-height: 0;
+  height: 5.5rem;
 }
 
 .talk-body .letter::before {
@@ -1412,6 +1429,7 @@ dialog.talk::backdrop {
 }
 
 dialog.talk > form {
+  position: relative;
   flex-shrink: 0;
   padding-top: 0.55rem;
   border-top: 2px dashed var(--border-frame-lo);
@@ -1419,6 +1437,23 @@ dialog.talk > form {
 
 dialog.talk > form .btn {
   width: 100%;
+}
+
+/* There is more to read further down */
+dialog.talk[data-more] > form::before {
+  content: "▼ More" / "";
+  position: absolute;
+  bottom: calc(100% - 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.1rem 0.6rem;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--accent);
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border-frame);
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -2021,7 +2056,7 @@ dialog.talk > form .btn {
   }
 
   .cheer {
-    top: 2.95rem;
+    top: 3.65rem;
   }
 
   .slots {
@@ -2077,16 +2112,15 @@ dialog.talk > form .btn {
   html[data-mode="play"] .place[aria-current="step"] {
     border-color: var(--border-outer);
   }
-
-  html[data-mode="play"] .place:has(~ .place[aria-current="step"])::after {
-    position: static;
-    margin-left: 0.1rem;
-    font-size: 0.85rem;
-  }
 }
 
-/* Keep the centered 5 steps clear of the site name on medium widths in Play mode */
+/* Medium widths in Play mode: the steps start next to the courier, which leaves room for the buttons */
 @media (min-width: 640px) and (max-width: 979px) {
+  html[data-mode="play"] .places {
+    left: 4.5rem;
+    transform: none;
+  }
+
   html[data-mode="play"] .hud-name span {
     position: absolute;
     width: 1px;
@@ -2311,7 +2345,7 @@ dialog.talk > form .btn {
   }
 
   .cheer {
-    top: 2.55rem;
+    top: 3.4rem;
     padding: 0.3rem 0.6rem;
     font-size: 1.05rem;
     -webkit-line-clamp: 2;

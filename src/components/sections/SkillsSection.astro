@@ -12,10 +12,10 @@ export interface Props {
 const { groups, projects, experiences } = Astro.props;
 
 // Where a skill was used, read from the project and experience texts.
-const usedIn = (skill: string) => [
+const usedIn = (skill: string) => [...new Set([
   ...projects.filter((p) => mentions([p.description, ...p.tags].join(", "), skill)).map((p) => p.title),
   ...experiences.filter((e) => mentions(e.description, skill)).map((e) => e.company),
-];
+])];
 ---
 
 <section id="skill" class="screen screen-skills" aria-labelledby="skill-title">
@@ -26,7 +26,7 @@ const usedIn = (skill: string) => [
 
   {groups.length === 0 && <p class="window empty">The road is being paved.</p>}
 
-  <div class="chests">
+  <div class="chests" data-panel="bag">
     {
       groups.map((group) => (
         <div class="window chest" data-group={group.category}>

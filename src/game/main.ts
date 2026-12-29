@@ -1,5 +1,5 @@
 import { createView } from "./draw";
-import { type GameEvent, type Input, LIFT, nearStop, restore, start, stepAt, step, travel } from "./sim";
+import { doneSteps, type GameEvent, type Input, LIFT, nearStop, restore, start, stepAt, step, travel } from "./sim";
 import { buildWorld, type Content } from "./world";
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -23,7 +23,7 @@ const content: Content = {
 const world = buildWorld(content);
 
 const STEPS = [
-  { name: "Home", goal: "Drive right to meet the courier" },
+  { name: "Home", goal: "Drive right to say hello" },
   { name: "Skill Road", goal: "Collect the skills, pass every gate" },
   { name: "Project City", goal: "Deliver a parcel to every building" },
   { name: "Career Pass", goal: "Follow the milestones to today" },
@@ -38,9 +38,11 @@ function load() {
     return null;
   }
 }
+const finished = () => doneSteps(world, state).every(Boolean);
 function save() {
   try {
-    sessionStorage.setItem("trip", JSON.stringify(state));
+    if (finished()) sessionStorage.removeItem("trip");
+    else sessionStorage.setItem("trip", JSON.stringify(state));
   } catch {}
 }
 let state = load() ?? start(world);
@@ -83,6 +85,9 @@ addEventListener("blur", letGo);
 
 // A finger belongs to the button under it, so it can slide from left to right.
 const pad = $(".pad");
+const game = $("#game");
+game.toggleAttribute("data-touch", matchMedia("(hover: none) and (pointer: coarse)").matches);
+game.addEventListener("pointerdown", (e) => e.pointerType === "touch" && game.setAttribute("data-touch", ""));
 const keyUnder = (e: PointerEvent) =>
   document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-key]")?.dataset.key as Key | undefined;
 function touch(e: PointerEvent) {
@@ -91,7 +96,6 @@ function touch(e: PointerEvent) {
 }
 pad.addEventListener("pointerdown", (e) => {
   e.preventDefault();
-  (e.target as Element).releasePointerCapture?.(e.pointerId);
   if (playing()) touch(e);
 });
 addEventListener("pointermove", (e) => held.has(e.pointerId) && touch(e));
@@ -121,28 +125,46 @@ function openTalk(id: string) {
   putBack();
   panel.replaceWith(home);
   talkBody.replaceChildren(panel);
-  const stop = world.stops.find((s) => s.id === id)!;
+  const stop = world.stops.find((s) => s.id === id); // none for the bag of skills
+  if (stop && !state.visited.includes(id)) state.visited.push(id);
+  save();
   const parcels = world.stops.filter((s) => s.kind === "project");
   const place = {
     home: "Home",
-    project: `Parcel ${parcels.indexOf(stop) + 1} of ${parcels.length}`,
+    project: `Parcel ${parcels.indexOf(stop!) + 1} of ${parcels.length}`,
     study: "Milestone: study",
     work: "Milestone: work",
     post: "Post Office",
-  }[stop.kind];
+    bag: "Your bag of skills",
+  }[stop?.kind ?? "bag"];
   $("#talk-place").textContent = place;
   const note = $("#talk-note");
-  note.hidden = stop.kind !== "post";
-  note.textContent = `200 OK. Trip delivered in ${clock(state.time)}. Now it's your turn to send a letter.`;
-  talkClose.textContent = stop.kind === "post" ? "Close" : "Drive on";
+  const atPost = stop?.kind === "post";
+  note.hidden = !atPost;
+  note.textContent = finished()
+    ? `200 OK. Trip delivered in ${clock(state.time)}. Now it's your turn to send a letter.`
+    : "You took the express road. Send a letter, or close this and pick a step to see what you missed.";
+  talkClose.textContent = atPost ? "Close" : "Drive on";
+  talkClose.classList.toggle("btn-primary", !atPost); // there, sending the letter is the main thing
   armed = false;
   talk.showModal();
   talkBody.scrollTop = 0;
+  showMore();
   talkClose.focus({ preventScroll: true });
 }
 function putBack() {
   if (home.isConnected) home.replaceWith(...talkBody.childNodes);
 }
+const showMore = () =>
+  talk.toggleAttribute("data-more", talkBody.scrollHeight - talkBody.scrollTop - talkBody.clientHeight > 12);
+talkBody.addEventListener("scroll", showMore);
+addEventListener("resize", showMore);
+// Leaving with the Back button while a window is open. This runs before the page scrolls to the section.
+addEventListener("popstate", () => {
+  if (location.hash === "#play") return;
+  talk.close();
+  putBack();
+});
 // The close event comes a little later, when the next window may already be open.
 talk.addEventListener("close", () => talk.open || putBack());
 talk.addEventListener("keydown", (e) => {
@@ -157,7 +179,13 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 // ---- Messages ----
 const cheer = $("#cheer");
 let cheerTimer = 0;
-function say(text: string, seconds = 1.8) {
+let mustRead = 0; // until then, small news waits
+/** Small news, which gives way to messages worth reading. */
+function mention(text: string) {
+  if (performance.now() > mustRead) say(text, 1.8, false);
+}
+function say(text: string, seconds: number, important = true) {
+  mustRead = important ? performance.now() + seconds * 1000 : 0;
   cheer.textContent = text;
   cheer.dataset.show = "";
   clearTimeout(cheerTimer);
@@ -171,7 +199,9 @@ function showStep() {
   const now = stepAt(world, state.x);
   $("#goal").textContent = `Step ${now + 1} of ${STEPS.length}: ${STEPS[now].goal}`;
   $("#bag").textContent = `Skills ${state.tokens.filter(Boolean).length}/${state.tokens.length}`;
+  const done = doneSteps(world, state);
   $$(".place").forEach((a, i) => {
+    a.toggleAttribute("data-done", done[i]);
     if (i === now) a.setAttribute("aria-current", "step");
     else a.removeAttribute("aria-current");
   });
@@ -181,13 +211,13 @@ function handle(event: GameEvent) {
   view.react(event, state);
   if (event.type === "token" && !event.atGate) {
     const { skill } = world.tokens[event.index];
-    say([skill, usedIn.get(skill)].filter(Boolean).join(". "));
+    mention([skill, usedIn.get(skill)].filter(Boolean).join(". "));
   } else if (event.type === "gate") {
     const { name, skills } = content.groups[event.index];
     say(`${event.perfect ? "Perfect gate! " : ""}${name}: ${skills.join(", ")}`, LIFT + 2.4);
-  } else if (event.type === "coffee") say("Coffee! Full speed.");
-  else if (event.type === "bump") say("A bug! Jump on it to fix it.");
-  else if (event.type === "squash") say("Bug fixed.");
+  } else if (event.type === "coffee") mention("Coffee! Full speed.");
+  else if (event.type === "bump") mention("A bug! Jump on it to fix it.");
+  else if (event.type === "squash") mention("Bug fixed.");
   else if (event.type === "step") say(`Step ${event.index + 1}: ${STEPS[event.index].name}`, 2.4);
   else if (event.type === "stop") openTalk(event.id);
   if (event.type !== "jump" && event.type !== "land") {
@@ -209,6 +239,11 @@ $$<HTMLAnchorElement>(".place").forEach((link, i) =>
     save();
   }),
 );
+
+$("#bag").addEventListener("click", (e) => {
+  (e.currentTarget as HTMLElement).blur(); // or the next jump with Space presses it again
+  if (playing()) openTalk("bag");
+});
 
 // ---- Loop: the simulation runs in equal steps, however fast the screen is ----
 const DT = 1 / 120;
@@ -252,11 +287,14 @@ document.addEventListener("visibilitychange", () => {
 export function enter() {
   if (running) return;
   running = true;
-  if (state.visited.includes("post")) state = start(world); // finished before: a new trip
+  if (finished()) state = start(world);
   jumpPressed = -Infinity;
   last = performance.now();
   view.cut();
   showStep();
-  say(state.time ? "Welcome back. Your trip continues here." : "Arrow keys or the buttons drive. Up jumps.", 3.5);
+  const keys = game.hasAttribute("data-touch")
+    ? "Hold ▶ to drive. Tap Jump to reach what's in the air."
+    : "Arrow keys drive, Space jumps, E opens a place again.";
+  say(state.visited.length ? "Welcome back. Your trip continues here." : keys, 3.5);
   requestAnimationFrame(frame);
 }

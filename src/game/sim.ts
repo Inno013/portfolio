@@ -31,7 +31,7 @@ export type GameEvent =
   | { type: "stop"; id: string }
   | { type: "step"; index: number };
 
-const SPEED = 118;
+const SPEED = 132;
 const BOOST = 1.45;
 const PUSH = 340;
 const BRAKE = 460;
@@ -65,6 +65,13 @@ export const bugX = (bug: World["bugs"][number], time: number) => bug.x + Math.s
 export const stepAt = (world: World, x: number) => Math.max(0, world.steps.findLastIndex((s) => s <= x));
 export const nearStop = (world: World, state: State): Stop | undefined =>
   world.stops.find((stop) => Math.abs(stop.x - state.x) < 30);
+
+/** Which of the five steps were really driven. Fast travel skips a step, it doesn't finish it. */
+export function doneSteps(world: World, state: State): boolean[] {
+  const visited = (...kinds: Stop["kind"][]) =>
+    world.stops.every((s) => !kinds.includes(s.kind) || state.visited.includes(s.id));
+  return [visited("home"), state.gates.every((g) => g >= 0), visited("project"), visited("study", "work"), visited("post")];
+}
 
 /** Moves the trip on by dt seconds, changing `state`, and tells what happened. */
 export function step(world: World, state: State, input: Input, dt: number): GameEvent[] {
@@ -169,6 +176,8 @@ export function step(world: World, state: State, input: Input, dt: number): Game
 /** Fast travel to the start of a step. */
 export function travel(world: World, state: State, index: number) {
   Object.assign(state, { x: world.steps[index], y: 0, vx: 0, vy: 0, facing: 1, boost: 0 });
+  // The post office ends the trip, so it opens again on every arrival.
+  state.visited = state.visited.filter((id) => id !== "post");
 }
 
 /** Reads a saved trip. Null if there is none, or if the content has changed since. */

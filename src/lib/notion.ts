@@ -6,6 +6,7 @@ import type {
   Experience,
   Education,
 } from "../types/index";
+import { webLink } from "./webLink";
 
 // ============================================================
 // Notion Client
@@ -65,7 +66,7 @@ export async function getProfile(): Promise<Profile> {
       role: richText(props["Role"]?.rich_text) || FALLBACK.role,
       description:
         richText(props["Description"]?.rich_text) || FALLBACK.description,
-      cvUrl: props["CV URL"]?.url || FALLBACK.cvUrl,
+      cvUrl: webLink(props["CV URL"]?.url) ?? FALLBACK.cvUrl,
       email: props["Email"]?.email || FALLBACK.email,
       phone: props["Phone"]?.phone_number || FALLBACK.phone,
       profileImage:
@@ -74,11 +75,11 @@ export async function getProfile(): Promise<Profile> {
         props["Profile Image"]?.files?.[0]?.external?.url ||
         FALLBACK.profileImage,
       socialLinks: {
-        facebook: props["Facebook"]?.url || undefined,
-        instagram: props["Instagram"]?.url || undefined,
-        whatsapp: props["WhatsApp"]?.url || undefined,
-        linkedin: props["LinkedIn"]?.url || undefined,
-        github: props["GitHub"]?.url || undefined,
+        facebook: webLink(props["Facebook"]?.url),
+        instagram: webLink(props["Instagram"]?.url),
+        whatsapp: webLink(props["WhatsApp"]?.url),
+        linkedin: webLink(props["LinkedIn"]?.url),
+        github: webLink(props["GitHub"]?.url),
       },
     };
   } catch (err) {
@@ -242,8 +243,8 @@ export async function getProjects(): Promise<Project[]> {
         title: richText(props["Title"]?.title) || "Project",
         description: richText(props["Description"]?.rich_text) || "",
         tags: props["Tags"]?.multi_select?.map((t: any) => t.name) ?? [],
-        liveUrl: props["Live URL"]?.url || undefined,
-        githubUrl: props["GitHub URL"]?.url || undefined,
+        liveUrl: webLink(props["Live URL"]?.url),
+        githubUrl: webLink(props["GitHub URL"]?.url),
         images,
         featured: props["Featured"]?.checkbox ?? false,
         status: props["Status"]?.status?.name || undefined,

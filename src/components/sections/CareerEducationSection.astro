@@ -6,6 +6,7 @@ export interface Props {
 }
 
 const { milestones } = Astro.props;
+const year = (m: Milestone) => /\d{4}/.exec(m.start)?.[0] ?? "?";
 ---
 
 <section id="about" class="screen screen-career" aria-labelledby="career-title">
@@ -19,7 +20,7 @@ const { milestones } = Astro.props;
   <div class="milestones">
     {
       milestones.map((m) => (
-        <article class="window milestone" data-panel={m.id} data-kind={m.kind} data-label={m.start.slice(-4) || "?"}>
+        <article class="window milestone" data-panel={m.id} data-kind={m.kind} data-label={year(m)}>
           <p class="milestone-dates">
             {[m.start, m.end].filter(Boolean).join(" to ")}
             {m.isCurrent && <span class="badge">Current</span>}

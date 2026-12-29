@@ -16,6 +16,17 @@ async function route() {
 addEventListener("hashchange", route);
 route();
 
+// ---- Title: an unfinished trip goes on. The game forgets a trip once it is finished. ----
+function offerTrip() {
+  let going = false;
+  try {
+    going = JSON.parse(sessionStorage.getItem("trip") ?? "null")?.visited.length > 0;
+  } catch {}
+  document.getElementById("play")!.textContent = going ? "Continue the trip" : "Start the trip";
+}
+addEventListener("hashchange", offerTrip);
+offerTrip();
+
 // ---- Day and night ----
 const theme = document.getElementById("theme-toggle")!;
 theme.setAttribute("aria-pressed", String(root.classList.contains("day")));

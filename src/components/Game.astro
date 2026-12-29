@@ -3,7 +3,7 @@
 
   <div class="game-hud">
     <p id="goal" class="goal"></p>
-    <p id="bag" class="bag"></p>
+    <button type="button" id="bag" class="bag"></button>
   </div>
   <p id="cheer" class="cheer" role="status"></p>
 
@@ -30,7 +30,8 @@
 <style is:global>
   /* Behaviour, not looks: which of the three views is on, and a game that fills the screen without scrolling. */
   html:not(.js) :is(.game, .hud-theme, a[href="#play"]),
-  html:not([data-mode="play"]) .game,
+  html:not([data-mode="play"]) :is(.game, .hud-read),
+  html:not([data-mode="title"]) #read,
   html[data-mode="play"] :is(main, footer, .hud-play),
   html[data-mode="title"] :is(main > :not(#hero-section), .sheet, footer, .places, .hud-play) {
     display: none;

@@ -1,10 +1,11 @@
-import { gameSprites, navIcons, sceneSprites, type Sprite } from "../lib/sprites";
+import { gameSprites, sceneSprites, type Sprite } from "../lib/sprites";
 import { bugX, type GameEvent, LIFT, type State } from "./sim";
 import type { Content, World } from "./world";
 
 /** Sprites that stand for a kind of stop. Projects take turns. */
 const CITY = ["cityA", "cityB", "cityC"] as const;
 const BILLBOARD = { x: 8, y: 5, w: 40, h: 24 };
+const LABEL_MAX = 104; // longer names are drawn narrower, so neighbours never overlap
 const FONT = '"Jersey 15", monospace';
 
 interface Bit {
@@ -26,7 +27,7 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
   const ctx = canvas.getContext("2d")!;
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const all: Record<string, Sprite> = { ...sceneSprites, ...gameSprites, house: navIcons.house };
+  const all: Record<string, Sprite> = { ...sceneSprites, ...gameSprites };
 
   // ---- Colours and sprites follow day and night ----
   let colors: Record<string, string> = {};
@@ -72,7 +73,7 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
     return image;
   });
 
-  // ---- Size: whole pixels, about 200 or more of them across ----
+  // ---- Size: every game pixel covers whole screen pixels, with about 200 of them across a phone ----
   let scale = 1;
   let width = 0;
   let height = 0;
@@ -81,10 +82,10 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio || 1, 3);
-    const zoom = Math.max(1, Math.min(w > 1800 ? 5 : 3, Math.floor(h / 150), Math.round(w / 215)));
+    const zoom = Math.min(w > 1800 ? 5 : 3, Math.max(1, Math.floor(h / 150)), w / 200);
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
-    scale = zoom * ratio;
+    scale = Math.max(1, Math.round(zoom * ratio));
     width = canvas.width / scale;
     height = canvas.height / scale;
     ground = Math.round(height * (height > width ? 0.62 : 0.72));
@@ -118,7 +119,7 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
   /** A framed label, its middle at x and its lower edge at height y. */
   function label(text: string, x: number, y: number, size = 10, highlight = false) {
     ctx.font = `${size}px ${FONT}`;
-    const w = Math.ceil(ctx.measureText(text).width) + 8;
+    const w = Math.min(LABEL_MAX, Math.ceil(ctx.measureText(text).width)) + 8;
     const left = Math.round(x - w / 2);
     const top = Math.round(ground - y - size - 3);
     rect(colors["border-outer"], left - 1, top - 1, w + 2, size + 5);
@@ -126,7 +127,7 @@ export function createView(canvas: HTMLCanvasElement, world: World, content: Con
     ctx.fillStyle = highlight ? colors["accent-ink"] : colors.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, left + w / 2, top + (size + 3) / 2 + 0.5);
+    ctx.fillText(text, left + w / 2, top + (size + 3) / 2 + 0.5, LABEL_MAX);
   }
   function burst(x: number, y: number, count: number, palette: string[]) {
     if (calm.matches) return;

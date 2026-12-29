@@ -206,20 +206,17 @@ export function getSkillIcon(name: string): SimpleIcon | null {
   return iconMap[normalise(name)] ?? iconMap[normalise(name.split("(")[0])] ?? null;
 }
 
+/** Two angle brackets, for skills without a logo. */
+const CODE = "M8 5 1 12l7 7 2-2-5-5 5-5zM16 5l-2 2 5 5-5 5 2 2 7-7z";
+
 /**
  * Returns an inline SVG string ready for use in HTML/Astro.
  * Falls back to a generic code icon when skill is unknown.
  */
 export function getSkillSvg(name: string, className = ""): string {
-  const icon = getSkillIcon(name);
   const cls = className ? ` class="${className}"` : "";
-
-  if (icon) {
-    return `<svg${cls} role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="${icon.path}"/></svg>`;
-  }
-
-  // Generic code / terminal fallback icon
-  return `<svg${cls} role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+  const path = getSkillIcon(name)?.path ?? CODE;
+  return `<svg${cls} role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="${path}"/></svg>`;
 }
 
 /**

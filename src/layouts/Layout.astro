@@ -54,7 +54,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
         } catch {}
         const show = () => {
           root.dataset.mode =
-            { "": "title", "#": "title", "#hero-section": "title", "#play": "play" }[location.hash] ?? "read";
+            { "": "title", "#play": "play" }[location.hash] ?? "read";
           // The section was hidden when the browser looked for it, so scroll again now.
           if (root.dataset.mode === "read") document.getElementById(location.hash.slice(1))?.scrollIntoView();
         };
