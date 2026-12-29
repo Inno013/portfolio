@@ -56,7 +56,7 @@ Buat 5 database baru di Notion (bisa di satu halaman yang sama). Untuk setiap da
 | Category      | Select    | Pilihan: `Frontend`, `Backend`, `Database`, `Design`, `Tools`, `Mobile` |
 | Level         | Number    | Tidak ditampilkan di situs (boleh dikosongkan)                          |
 | Icon          | Rich Text | Emoji (contoh: "🟦", "⚛️", "🚀")                                        |
-|            | Number    | Urutan tampil (1 = paling atas)                                         |
+| Order         | Number    | Urutan tampil (1 = paling atas)                                         |
 
 ---
 

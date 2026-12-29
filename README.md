@@ -18,7 +18,7 @@ A personal portfolio you can **play**: drive a courier on a scooter through a 2D
 | Technology | Purpose |
 | :--- | :--- |
 | [Astro 5](https://astro.build) | Static site framework |
-| [Tailwind CSS v4](https://tailwindcss.com) | Styling |
+| Plain CSS with custom properties | Styling |
 | [Notion API v2](https://developers.notion.com) | Content management |
 | [Vercel](https://vercel.com) | Hosting & deployment |
 | [Formspree](https://formspree.io) | Contact form backend |
