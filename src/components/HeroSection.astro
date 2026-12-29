@@ -1,6 +1,6 @@
 ---
 import type { Profile } from "../types/index";
-import { hero, sceneSprites } from "../lib/sprites";
+import { gameSprites, hero, sceneSprites } from "../lib/sprites";
 import PixelArt from "./PixelArt.astro";
 import SocialLinks from "./SocialLinks.astro";
 
@@ -23,7 +23,10 @@ const { profile } = Astro.props;
     <PixelArt sprite={sceneSprites.pine} class="scenery-prop scenery-pine-r" />
     <PixelArt sprite={sceneSprites.lamp} class="scenery-prop scenery-lamp" />
     <div class="scenery-ground"></div>
-    <PixelArt sprite={hero} class="scenery-hero" />
+    <div class="scenery-rider">
+      <PixelArt sprite={gameSprites.riderA} class="rider-a" />
+      <PixelArt sprite={gameSprites.riderB} class="rider-b" />
+    </div>
   </div>
 
   <div class="title-card">

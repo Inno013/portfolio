@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 @font-face {
   font-family: "Jersey 15";
   src: url("/fonts/jersey-15-latin.woff2") format("woff2");
@@ -34,7 +32,7 @@
   --ink: #f3ead8;
   --ink-muted: #b9c3d1;
 
-  /* Semantic accents (all >= 4.5:1 on surfaces) */
+  /* Semantic accents (>= 4.5:1 on surfaces) */
   --accent: #f0b44c;
   --accent-ink: #181208;
   --accent-hover: #f7ca6e;
@@ -45,11 +43,11 @@
   --terracotta-bg: #3b2323;
   --sky-accent: #7cb7e8;
 
-  /* Discovered / found items */
+  /* Completed / passed items */
   --found-bg: #1d2e28;
   --found-border: #52b788;
 
-  /* Pixel scenery & terrain */
+  /* Pixel scenery & terrain (also read by canvas draw.ts & sprites.ts) */
   --sky-top: #0d1424;
   --sky-mid: #16233b;
   --sky-low: #21364f;
@@ -80,8 +78,8 @@
   --star-opacity: 0.92;
 
   /* Layout metrics */
-  --hud-h: 3.75rem;
-  --places-h: 3.5rem;
+  --hud-h: 3.25rem;
+  --places-h: 3.35rem;
 }
 
 html.day {
@@ -163,6 +161,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.scroll-smooth {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
@@ -173,7 +175,12 @@ body {
   background-size: 32px 32px;
   color: var(--ink);
   font-family: var(--font-body);
-  padding-bottom: calc(var(--places-h) + 1.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--places-h) + 1.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-mode="title"] body,
+html[data-mode="play"] body {
+  padding-bottom: 0;
 }
 
 main {
@@ -183,7 +190,7 @@ main {
   padding: 0.75rem 0.75rem 2rem;
   display: flex;
   flex-direction: column;
-  gap: 2.75rem;
+  gap: 2.5rem;
 }
 
 h1,
@@ -204,6 +211,7 @@ p {
   margin: 0;
   font-size: 1rem;
   line-height: 1.65;
+  overflow-wrap: break-word;
 }
 
 ul {
@@ -213,6 +221,13 @@ ul {
 }
 
 a {
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
   color: inherit;
 }
 
@@ -230,18 +245,6 @@ svg {
   outline-offset: 2px;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* ==========================================================================
    Shared RPG Window, Buttons, Badges & Section Chrome
    ========================================================================== */
@@ -256,7 +259,7 @@ svg {
 }
 
 .screen {
-  scroll-margin-top: calc(var(--hud-h) + 1rem);
+  scroll-margin-top: calc(var(--hud-h) + 0.75rem);
   display: flex;
   flex-direction: column;
   gap: 1.125rem;
@@ -265,18 +268,19 @@ svg {
 .screen-head {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .screen-place {
   font-family: var(--font-pixel);
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  line-height: 1.15;
   color: var(--accent);
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .screen-place::before {
@@ -285,7 +289,6 @@ svg {
   height: 0.5rem;
   background-color: var(--accent);
   border: 1px solid var(--border-outer);
-  display: inline-block;
   flex-shrink: 0;
 }
 
@@ -308,7 +311,7 @@ svg {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.65rem;
   align-items: center;
 }
 
@@ -316,10 +319,10 @@ svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-height: 44px;
   min-width: 44px;
-  padding: 0.55rem 1.05rem;
+  padding: 0.5rem 1rem;
   font-family: var(--font-pixel);
   font-size: 1.2rem;
   letter-spacing: 0.02em;
@@ -389,7 +392,7 @@ svg {
 
 .badge-main::before {
   content: "★";
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .badge[data-status="Done"] {
@@ -420,7 +423,7 @@ svg {
 }
 
 /* ==========================================================================
-   HUD Top Bar & Places Navigation (Bottom bar on phone, Top bar on wide)
+   Header (.hud) & Steps Navigation (.places)
    ========================================================================== */
 .hud {
   position: sticky;
@@ -431,7 +434,7 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0 0.625rem;
+  padding: 0 0.5rem;
   background-color: var(--bg-elevated);
   border-bottom: 2px solid var(--border-outer);
   box-shadow:
@@ -444,13 +447,14 @@ svg {
   align-items: center;
   gap: 0.45rem;
   min-height: 44px;
-  min-width: 0;
+  min-width: 44px;
   flex: 1 1 auto;
   text-decoration: none;
   font-family: var(--font-pixel);
-  font-size: 1.18rem;
+  font-size: 1.2rem;
   letter-spacing: 0.02em;
   color: var(--ink);
+  overflow: hidden;
 }
 
 .hud-name span {
@@ -465,62 +469,25 @@ svg {
   flex-shrink: 0;
 }
 
-.hud-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  flex: 0 0 auto;
-  min-width: 5.5rem;
+.hud-play {
+  flex-shrink: 0;
+  padding: 0.3rem 0.85rem;
+  font-size: 1.15rem;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.25),
+    2px 2px 0 var(--shadow-hard);
 }
 
-.hud-progress-text {
-  font-family: var(--font-pixel);
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  color: var(--ink-muted);
-  display: flex;
-  justify-content: space-between;
-  gap: 0.35rem;
+.hud-play:hover:not(:disabled) {
+  background-color: var(--accent-hover);
 }
 
-.hud-progress-text b {
-  color: var(--accent);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.hud-progress-bar {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 10px;
-  background-color: var(--bg-slot);
-  border: 2px solid var(--border-outer);
-  overflow: hidden;
-}
-
-.hud-progress-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    to right,
-    transparent 0,
-    transparent calc(20% - 2px),
-    var(--border-outer) calc(20% - 2px),
-    var(--border-outer) 20%
-  );
-  pointer-events: none;
-}
-
-.hud-progress-fill {
-  display: block;
-  height: 100%;
-  width: var(--progress, 0%);
-  background-color: var(--leaf);
-  box-shadow: inset 0 2px 0 var(--leaf-hi);
-  transition: width 0.35s ease;
+.hud-play::before {
+  content: "▶";
+  font-size: 0.78rem;
 }
 
 .hud-theme {
@@ -544,8 +511,8 @@ svg {
 }
 
 .hud-theme svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 html:not(.day) .hud-theme .icon-day,
@@ -553,7 +520,7 @@ html.day .hud-theme .icon-night {
   display: none;
 }
 
-/* Phone-first fixed bottom tab bar */
+/* Read & no-JS phone bottom tab bar */
 .places {
   position: fixed;
   bottom: 0;
@@ -577,15 +544,16 @@ html.day .hud-theme .icon-night {
   gap: 0.15rem;
   min-height: var(--places-h);
   min-width: 44px;
-  padding: 0.3rem 0.1rem;
+  padding: 0.25rem 0.1rem;
   text-decoration: none;
   font-family: var(--font-pixel);
-  font-size: 0.9375rem;
-  letter-spacing: 0.02em;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
   line-height: 1;
   color: var(--ink-muted);
   border-right: 1px solid var(--border-frame-lo);
   transition: background-color 0.15s ease, color 0.15s ease;
+  overflow: hidden;
 }
 
 .place:last-child {
@@ -597,32 +565,117 @@ html.day .hud-theme .icon-night {
   color: var(--ink);
 }
 
+.place:focus-visible {
+  outline-offset: -3px;
+}
+
+.place span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .place-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 }
 
-.place[aria-current="true"] {
+.place[aria-current] {
   background-color: var(--bg-slot);
   color: var(--accent);
 }
 
-.place[aria-current="true"]::before {
+.place[aria-current]::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 3px;
   background-color: var(--accent);
 }
 
+/* Play mode: slim top chrome so the game gets maximum viewport height */
+html[data-mode="play"] {
+  --hud-h: 90px;
+}
+
+html[data-mode="play"] .hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46px;
+  box-shadow: none;
+}
+
+html[data-mode="play"] .places {
+  position: fixed;
+  top: 46px;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  height: 44px;
+  padding-bottom: 0;
+  border-top: 0;
+  border-bottom: 2px solid var(--border-outer);
+  box-shadow:
+    inset 0 -2px 0 var(--border-frame-lo),
+    0 3px 0 var(--shadow-hard);
+}
+
+html[data-mode="play"] .place {
+  min-height: 44px;
+  height: 44px;
+  gap: 0.1rem;
+  padding: 0.15rem 0.1rem;
+  font-size: 0.9rem;
+}
+
+html[data-mode="play"] .place-icon {
+  width: 16px;
+  height: 16px;
+}
+
+html[data-mode="play"] .place[aria-current]::before {
+  top: auto;
+  bottom: 0;
+}
+
+/* Passed steps in play mode (every step before the current aria-current="step") */
+html[data-mode="play"] .place:has(~ .place[aria-current="step"]) {
+  background-color: var(--found-bg);
+  color: var(--ink);
+}
+
+html[data-mode="play"] .place:has(~ .place[aria-current="step"])::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--leaf);
+}
+
+html[data-mode="play"] .place:has(~ .place[aria-current="step"])::after {
+  content: "✓";
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  line-height: 1;
+  color: var(--leaf);
+}
+
 /* ==========================================================================
-   Hero Scene (.scenery) & Character Sheet (.sheet)
+   Living Pixel Scenery (.scenery), Title View & Character Sheet (.sheet)
    ========================================================================== */
 .screen-hero {
-  gap: 0;
+  gap: 1rem;
 }
 
 .scenery {
@@ -634,12 +687,11 @@ html.day .hud-theme .icon-night {
     inset 2px 2px 0 var(--border-frame-hi),
     inset -2px -2px 0 var(--border-frame-lo),
     4px 4px 0 var(--shadow-hard);
-  /* Stepped 16-bit pixel sky banding */
   background: linear-gradient(
     to bottom,
-    var(--sky-top) 0 34%,
-    var(--sky-mid) 34% 62%,
-    var(--sky-low) 62% 100%
+    var(--sky-top) 0 36%,
+    var(--sky-mid) 36% 64%,
+    var(--sky-low) 64% 100%
   );
 }
 
@@ -652,48 +704,50 @@ html.day .hud-theme .icon-night {
   background-color: var(--ink);
   opacity: var(--star-opacity);
   box-shadow:
-    42px 12px 0 var(--ink),
-    96px 4px 0 var(--accent),
-    158px 20px 0 var(--ink),
-    224px 8px 0 var(--ink),
-    286px 26px 0 var(--accent),
-    356px 10px 0 var(--ink),
-    430px 18px 0 var(--ink),
-    512px 6px 0 var(--accent),
-    598px 22px 0 var(--ink),
-    684px 12px 0 var(--ink),
-    776px 8px 0 var(--accent),
-    862px 20px 0 var(--ink);
+    42px 14px 0 var(--ink),
+    96px 6px 0 var(--accent),
+    158px 24px 0 var(--ink),
+    224px 10px 0 var(--ink),
+    286px 28px 0 var(--accent),
+    356px 12px 0 var(--ink),
+    430px 20px 0 var(--ink),
+    512px 8px 0 var(--accent),
+    598px 26px 0 var(--ink),
+    684px 14px 0 var(--ink),
+    776px 10px 0 var(--accent),
+    862px 24px 0 var(--ink),
+    960px 12px 0 var(--ink),
+    1080px 20px 0 var(--accent),
+    1180px 10px 0 var(--ink);
   animation: twinkle 4s steps(2, end) infinite;
 }
 
 .scenery-cloud {
   position: absolute;
   top: 16px;
-  width: 64px;
+  width: 68px;
   height: auto;
   opacity: 0.92;
 }
 
 .scenery-cloud-a {
-  left: 8%;
+  left: 7%;
   animation: drift 24s linear infinite alternate;
 }
 
 .scenery-cloud-b {
-  top: 32px;
-  right: 12%;
-  width: 52px;
+  top: 34px;
+  right: 11%;
+  width: 54px;
   animation: drift 32s linear infinite alternate-reverse;
 }
 
-/* Stepped pixel rolling hills */
 .scenery-hills {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 2.25rem;
-  height: 4.5rem;
+  bottom: 2.4rem;
+  height: 5rem;
   background-color: var(--hill-far);
   clip-path: polygon(
     0% 100%,
@@ -740,22 +794,21 @@ html.day .hud-theme .icon-night {
   );
 }
 
-/* Cobble & meadow road along bottom of hero vista */
 .scenery-ground {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2.5rem;
-  background:
-    linear-gradient(
-      to bottom,
-      var(--grass-hi) 0 4px,
-      var(--grass) 4px 12px,
-      var(--path-edge) 12px 15px,
-      var(--path) 15px 34px,
-      var(--path-edge) 34px 100%
-    );
+  height: 2.75rem;
+  background: linear-gradient(
+    to bottom,
+    var(--grass-hi) 0 4px,
+    var(--grass) 4px 10px,
+    var(--path-edge) 10px 13px,
+    var(--path) 13px 34px,
+    var(--path-edge) 34px 37px,
+    var(--grass) 37px 100%
+  );
   border-top: 2px solid var(--border-outer);
 }
 
@@ -764,18 +817,20 @@ html.day .hud-theme .icon-night {
   position: absolute;
   left: 0;
   right: 0;
-  top: 20px;
+  top: 21px;
   height: 4px;
   background-image: repeating-linear-gradient(
     to right,
-    rgba(255, 255, 255, 0.16) 0 10px,
-    transparent 10px 22px
+    var(--path-hi) 0 14px,
+    transparent 14px 32px
   );
+  background-size: 32px 4px;
+  animation: road-scroll 0.65s linear infinite;
 }
 
 .scenery-prop {
   position: absolute;
-  bottom: 2.1rem;
+  bottom: 2.35rem;
   z-index: 2;
 }
 
@@ -790,9 +845,9 @@ html.day .hud-theme .icon-night {
 }
 
 .scenery-lamp {
-  left: 32%;
+  left: 30%;
   width: 24px;
-  bottom: 1.9rem;
+  bottom: 2.15rem;
 }
 
 html:not(.day) .scenery-lamp {
@@ -800,7 +855,7 @@ html:not(.day) .scenery-lamp {
 }
 
 .scenery-oak-r {
-  right: 18%;
+  right: 17%;
   width: 42px;
 }
 
@@ -809,23 +864,186 @@ html:not(.day) .scenery-lamp {
   width: 40px;
 }
 
-.scenery-hero {
+.scenery-rider {
   position: absolute;
   left: 50%;
   bottom: 0.7rem;
-  width: 48px;
-  height: 60px;
+  width: 72px;
+  height: 67px;
   translate: -50% 0;
   z-index: 3;
-  animation: hero-bob 1.2s steps(2, end) infinite;
+  animation: rider-bob 0.45s steps(2, end) infinite;
   filter: drop-shadow(0 3px 0 var(--border-outer));
 }
 
-/* Character Sheet */
-.sheet {
+.scenery-rider svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scenery-rider .rider-a {
+  animation: frame-a 0.28s steps(1, end) infinite;
+}
+
+.scenery-rider .rider-b {
+  opacity: 0;
+  animation: frame-b 0.28s steps(1, end) infinite;
+}
+
+/* Title card (shared base for read/no-JS, enhanced full-stage in title view) */
+.title-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.15rem 1rem;
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border-outer);
+  box-shadow:
+    inset 2px 2px 0 var(--border-frame-hi),
+    inset -2px -2px 0 var(--border-frame-lo),
+    4px 4px 0 var(--shadow-hard);
+}
+
+.title-card h1 {
+  font-size: clamp(2.15rem, 7vw, 3.35rem);
+  line-height: 1.05;
+}
+
+.title-role {
+  font-family: var(--font-pixel);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.title-pitch {
+  color: var(--ink-muted);
+  font-size: 1rem;
+  max-width: 34rem;
+}
+
+/* Full-bleed playable game title screen */
+html[data-mode="title"] main {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+
+html[data-mode="title"] .screen-hero {
   position: relative;
-  z-index: 4;
-  margin-top: -0.75rem;
+  width: 100%;
+  min-height: calc(100dvh - var(--hud-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.75rem 7.25rem;
+  overflow: hidden;
+  gap: 0;
+}
+
+html[data-mode="title"] .scenery {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border: 0;
+  box-shadow: none;
+  z-index: 0;
+}
+
+html[data-mode="title"] .scenery-ground {
+  height: 4rem;
+  background: linear-gradient(
+    to bottom,
+    var(--grass-hi) 0 4px,
+    var(--grass) 4px 12px,
+    var(--path-edge) 12px 16px,
+    var(--path) 16px 42px,
+    var(--path-edge) 42px 46px,
+    var(--grass) 46px 100%
+  );
+}
+
+html[data-mode="title"] .scenery-ground::after {
+  top: 27px;
+}
+
+html[data-mode="title"] .scenery-hills {
+  bottom: 3.7rem;
+  height: clamp(5rem, 16dvh, 8.5rem);
+}
+
+html[data-mode="title"] .scenery-prop {
+  bottom: 3.55rem;
+}
+
+html[data-mode="title"] .scenery-lamp {
+  bottom: 3.35rem;
+}
+
+html[data-mode="title"] .scenery-rider {
+  bottom: 1.5rem;
+  width: 84px;
+  height: 78px;
+}
+
+html[data-mode="title"] .title-card {
+  position: relative;
+  z-index: 5;
+  width: min(34rem, 100%);
+  align-items: center;
+  text-align: center;
+  padding: 1.35rem 1.15rem;
+  gap: 0.75rem;
+  background-color: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  box-shadow:
+    inset 2px 2px 0 var(--border-frame-hi),
+    inset -2px -2px 0 var(--border-frame-lo),
+    0 0 0 2px var(--border-frame),
+    6px 6px 0 var(--shadow-hard);
+}
+
+html[data-mode="title"] .title-card h1 {
+  font-size: clamp(2.35rem, 8.5vw, 3.85rem);
+  text-shadow: 2px 2px 0 var(--shadow-hard);
+}
+
+html[data-mode="title"] .title-role {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  background-color: var(--bg-slot);
+  border: 2px solid var(--border-frame);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+html[data-mode="title"] .title-card .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+#play::before {
+  content: "▶";
+  font-size: 0.82em;
+}
+
+html[data-mode="title"] #play {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.45rem;
+  padding: 0.65rem 1.4rem;
+}
+
+/* Character Sheet (.sheet) */
+.sheet {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
@@ -868,10 +1086,6 @@ html:not(.day) .scenery-lamp {
   height: calc(100% - 8px);
   object-fit: cover;
   background-color: var(--bg-slot);
-  font-family: var(--font-pixel);
-  font-size: 1rem;
-  color: var(--ink-muted);
-  text-align: center;
 }
 
 .sheet-main {
@@ -883,9 +1097,8 @@ html:not(.day) .scenery-lamp {
 
 .speech {
   align-self: flex-start;
-  position: relative;
   font-family: var(--font-pixel);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   letter-spacing: 0.02em;
   line-height: 1.25;
   color: var(--accent);
@@ -894,29 +1107,12 @@ html:not(.day) .scenery-lamp {
   padding: 0.3rem 0.75rem;
 }
 
-.sheet-main h1 {
-  font-size: clamp(2.1rem, 6vw, 3rem);
-}
-
 .sheet-class {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
   font-family: var(--font-pixel);
-  font-size: 1.25rem;
+  font-size: 1.35rem;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   color: var(--ink);
-}
-
-.sheet-class span {
-  font-size: 0.95rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.15rem 0.5rem;
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  border: 2px solid var(--border-outer);
 }
 
 .sheet-bio {
@@ -925,93 +1121,304 @@ html:not(.day) .scenery-lamp {
   line-height: 1.65;
 }
 
-.sheet-stats {
+/* ==========================================================================
+   Play View Overlay: Canvas HUD, RPG Cheer, Touch Pad & Talk Dialog
+   ========================================================================== */
+.game-hud {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.goal,
+.bag {
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  padding: 0.25rem 0.55rem;
+  background-color: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  color: var(--ink);
+  border: 2px solid var(--border-outer);
+  box-shadow:
+    inset 1px 1px 0 var(--border-frame-hi),
+    2px 2px 0 var(--shadow-hard);
+}
+
+.goal:empty,
+.bag:empty {
+  display: none;
+}
+
+.goal {
+  min-width: 0;
+}
+
+.bag {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cheer {
+  position: absolute;
+  top: 4.15rem;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  z-index: 6;
+  width: min(32rem, calc(100% - 1rem));
+  padding: 0.45rem 0.75rem;
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background-color: color-mix(in srgb, var(--bg-elevated) 95%, transparent);
+  border: 2px solid var(--border-outer);
+  border-left: 5px solid var(--accent);
+  box-shadow:
+    inset 1px 1px 0 var(--border-frame-hi),
+    inset -1px -1px 0 var(--border-frame-lo),
+    3px 3px 0 var(--shadow-hard);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.cheer[data-show] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Touch controls: ONLY on touch devices with no hover & coarse pointer */
+.pad {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .pad {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding:
+      0
+      max(0.65rem, env(safe-area-inset-right, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px))
+      max(0.65rem, env(safe-area-inset-left, 0px));
+    pointer-events: none;
+  }
+
+  .pad-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .pad-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    min-height: 68px;
+    padding: 0 0.65rem;
+    font-family: var(--font-pixel);
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: var(--ink);
+    background-color: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+    border: 2px solid var(--border-outer);
+    box-shadow:
+      inset 2px 2px 0 var(--border-frame-hi),
+      inset -2px -2px 0 var(--border-frame-lo),
+      3px 3px 0 var(--shadow-hard);
+    backdrop-filter: blur(2px);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pad-key[data-key="act"] {
+    background-color: color-mix(in srgb, var(--accent) 88%, transparent);
+    color: var(--accent-ink);
+  }
+
+  .pad-key[data-down] {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    transform: translate(2px, 2px);
+    box-shadow:
+      inset 2px 2px 0 rgba(0, 0, 0, 0.3),
+      inset -2px -2px 0 rgba(255, 255, 255, 0.35),
+      1px 1px 0 var(--shadow-hard);
+  }
+}
+
+/* RPG Text Dialog (#talk) */
+dialog.talk {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 80dvh;
+  color: var(--ink);
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border-outer);
+  border-bottom: 0;
+  box-shadow:
+    inset 2px 2px 0 var(--border-frame-hi),
+    inset -2px -2px 0 var(--border-frame-lo),
+    0 -4px 0 var(--shadow-hard);
+  padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+dialog.talk[open] {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+dialog.talk::backdrop {
+  background-color: rgba(8, 12, 18, 0.74);
+  backdrop-filter: blur(2px);
+}
+
+#talk-place {
+  flex-shrink: 0;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px dashed var(--border-frame-lo);
+}
+
+/* Festive reward banner at the Post Office */
+.talk-note {
+  position: relative;
+  flex-shrink: 0;
+  padding: 1rem 0.9rem 0.75rem;
+  font-family: var(--font-pixel);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background-color: var(--found-bg);
+  border: 2px solid var(--accent);
+  box-shadow:
+    inset 2px 2px 0 var(--leaf-hi),
+    inset -2px -2px 0 var(--leaf-lo),
+    3px 3px 0 var(--shadow-hard);
+  overflow: hidden;
+  animation: talk-celebrate 0.45s steps(3, end) both;
+}
+
+.talk-note::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 10px,
+    var(--leaf) 10px 20px,
+    var(--terracotta) 20px 30px,
+    var(--sky-accent) 30px 40px
+  );
+  border-bottom: 2px solid var(--border-outer);
+}
+
+.talk-note::after {
+  content: " ★";
+  color: var(--accent);
+}
+
+.talk-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 0.35rem;
+  overscroll-behavior: contain;
+}
+
+/* Panels moved into #talk lose their own outer RPG window frame */
+.talk-body .window,
+.talk-body .sheet,
+.talk-body .quest,
+.talk-body .milestone,
+.talk-body .post {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+
+.talk-body .quest-head {
+  padding: 0 0 0.5rem;
+  background: transparent;
+}
+
+.talk-body .quest-body {
+  padding: 0.2rem 0 0;
+  border-top: 0;
+  background: transparent;
+}
+
+.talk-body .shots img {
+  max-height: min(44dvh, 19rem);
+}
+
+.talk-body .post {
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.talk-body .letter {
+  padding-top: 0.25rem;
+  overflow: visible;
+}
+
+.talk-body .letter::before {
+  display: none;
+}
+
+.talk-body .contact-links {
   padding-top: 1rem;
   border-top: 2px dashed var(--border-frame-lo);
 }
 
-.sheet-stats h2 {
-  font-size: 1.35rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+.talk-body .post-mailbox {
+  display: none;
 }
 
-.sheet-stats .note {
-  font-size: 1rem;
-  color: var(--ink-muted);
-  margin-top: 0.25rem;
+dialog.talk > form {
+  flex-shrink: 0;
+  padding-top: 0.55rem;
+  border-top: 2px dashed var(--border-frame-lo);
 }
 
-/* ==========================================================================
-   Segmented RPG Stat Bars
-   ========================================================================== */
-.stat {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.3rem 0.5rem;
+dialog.talk > form .btn {
   width: 100%;
-  text-align: left;
-}
-
-.stat-label {
-  font-family: var(--font-pixel);
-  font-size: 1.15rem;
-  letter-spacing: 0.02em;
-  line-height: 1.15;
-  color: var(--ink);
-  overflow-wrap: break-word;
-}
-
-.stat-value {
-  font-family: var(--font-pixel);
-  font-size: 1.15rem;
-  letter-spacing: 0.02em;
-  line-height: 1.15;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-bar {
-  grid-column: 1 / -1;
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 14px;
-  background-color: var(--bg-slot);
-  border: 2px solid var(--border-outer);
-  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.25);
-  overflow: hidden;
-}
-
-.stat-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    to right,
-    transparent 0,
-    transparent calc(10% - 2px),
-    var(--border-outer) calc(10% - 2px),
-    var(--border-outer) 10%
-  );
-  pointer-events: none;
-}
-
-.stat-fill {
-  display: block;
-  height: 100%;
-  background: linear-gradient(
-    to bottom,
-    var(--leaf-hi) 0 3px,
-    var(--leaf) 3px 8px,
-    var(--leaf-lo) 8px 100%
-  );
-  transition: width 0.5s ease-out;
 }
 
 /* ==========================================================================
@@ -1030,7 +1437,7 @@ html:not(.day) .scenery-lamp {
   min-height: 44px;
   padding: 0.4rem 0.75rem;
   font-family: var(--font-pixel);
-  font-size: 1.08rem;
+  font-size: 1.1rem;
   letter-spacing: 0.02em;
   text-decoration: none;
   color: var(--ink);
@@ -1055,7 +1462,7 @@ html:not(.day) .scenery-lamp {
 }
 
 /* ==========================================================================
-   Armory / Skills (.chests, .chest, .slots, .slot, #inspect dialog)
+   Skill Road (.chests, .chest, .slots, .slot)
    ========================================================================== */
 .chests {
   display: grid;
@@ -1072,22 +1479,10 @@ html:not(.day) .scenery-lamp {
 .chest-title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--border-frame-lo);
-}
-
-.chest-count {
-  font-family: var(--font-pixel);
-  font-size: 1rem;
-  min-width: 1.85rem;
-  text-align: center;
-  padding: 0.1rem 0.45rem;
-  background-color: var(--bg-slot);
-  color: var(--accent);
-  border: 2px solid var(--border-outer);
 }
 
 .slots {
@@ -1097,48 +1492,16 @@ html:not(.day) .scenery-lamp {
 }
 
 .slot {
-  position: relative;
-  width: 100%;
-  min-height: 58px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
+  padding: 0.65rem 0.75rem;
   background-color: var(--bg-slot);
   color: var(--ink);
   border: 2px solid var(--border-outer);
   box-shadow:
     inset 2px 2px 0 rgba(0, 0, 0, 0.2),
     inset -1px -1px 0 var(--border-frame-lo);
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-
-.slot:hover {
-  background-color: var(--bg-hover);
-  border-color: var(--accent);
-}
-
-.slot:active {
-  transform: translateY(1px);
-}
-
-.slot[data-found] {
-  background-color: var(--found-bg);
-  border-color: var(--found-border);
-  padding-right: 1.85rem;
-}
-
-.slot[data-found]::after {
-  content: "✓";
-  position: absolute;
-  top: 4px;
-  right: 5px;
-  font-family: var(--font-pixel);
-  font-size: 0.95rem;
-  line-height: 1;
-  color: var(--found-border);
 }
 
 .slot-icon {
@@ -1158,90 +1521,37 @@ html:not(.day) .scenery-lamp {
   height: 22px;
 }
 
-/* Native <dialog id="inspect">: bottom sheet on phone, centered modal on wide */
-dialog.inspect {
-  color: var(--ink);
-  background-color: var(--bg-elevated);
-  border: 2px solid var(--border-outer);
-  box-shadow:
-    inset 2px 2px 0 var(--border-frame-hi),
-    inset -2px -2px 0 var(--border-frame-lo),
-    0 -4px 0 var(--shadow-hard);
-  position: fixed;
-  inset: auto 0 0 0;
-  margin: 0;
-  width: 100%;
-  max-width: 100%;
-  max-height: 85dvh;
-  overflow-y: auto;
-  padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
-}
-
-dialog.inspect[open] {
+.slot-text {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.15rem;
+  min-width: 0;
+  padding-top: 0.1rem;
 }
 
-dialog.inspect::backdrop {
-  background-color: rgba(8, 12, 18, 0.74);
-  backdrop-filter: blur(2px);
-}
-
-.inspect-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  background-color: var(--bg-slot);
-  border: 2px solid var(--border-outer);
-}
-
-dialog.inspect h3 {
+.slot-name {
+  font-family: var(--font-pixel);
   font-size: 1.25rem;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.inspect-used {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.inspect-used li {
-  position: relative;
-  padding-left: 1.25rem;
-  font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   color: var(--ink);
+  overflow-wrap: break-word;
 }
 
-.inspect-used li::before {
-  content: "◆";
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
-  font-size: 0.75rem;
-  color: var(--accent);
-}
-
-dialog.inspect form {
-  margin-top: 0.25rem;
-}
-
-dialog.inspect form .btn {
-  width: 100%;
+.slot-used {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  overflow-wrap: break-word;
 }
 
 /* ==========================================================================
-   Quest Board / Projects (.quests, .quest)
+   Project City (.quests, .quest, .shots, .gear, .tags)
    ========================================================================== */
 .quests {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.15rem;
 }
 
 .quest {
@@ -1249,60 +1559,17 @@ dialog.inspect form .btn {
   overflow: hidden;
 }
 
-.quest[data-found] {
-  border-color: var(--found-border);
-}
-
-.quest summary {
-  position: relative;
-  list-style: none;
-  min-height: 56px;
-  padding: 0.875rem 2.25rem 0.875rem 2.25rem;
+.quest-head {
+  padding: 0.9rem 1rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
-  cursor: pointer;
   background-color: var(--bg-elevated);
-  transition: background-color 0.15s ease;
 }
 
-.quest summary::-webkit-details-marker {
-  display: none;
-}
-
-.quest summary:hover {
-  background-color: var(--bg-hover);
-}
-
-.quest summary::before {
-  content: "▸";
-  position: absolute;
-  left: 0.875rem;
-  top: 50%;
-  translate: 0 -50%;
-  font-family: var(--font-pixel);
-  font-size: 1rem;
-  color: var(--accent);
-}
-
-.quest[open] summary::before {
-  content: "▾";
-}
-
-.quest[data-found] summary::after {
-  content: "✓";
-  position: absolute;
-  right: 0.875rem;
-  top: 50%;
-  translate: 0 -50%;
-  font-family: var(--font-pixel);
-  font-size: 0.9rem;
-  color: var(--found-border);
-}
-
-.quest summary h3 {
-  font-size: 1.45rem;
+.quest-head h3 {
+  font-size: 1.55rem;
   margin-right: auto;
 }
 
@@ -1315,18 +1582,50 @@ dialog.inspect form .btn {
   gap: 1rem;
 }
 
-.quest-body img {
-  width: 100%;
-  max-height: 22rem;
-  object-fit: cover;
-  border: 2px solid var(--border-outer);
-  background-color: var(--bg-elevated);
-}
-
 .quest-body p {
   color: var(--ink);
   font-size: 1rem;
   line-height: 1.65;
+}
+
+/* Horizontal snapping gallery: whole pictures visible, tall ones capped around 60vh */
+.shots {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.35rem;
+}
+
+.shots a {
+  flex: 0 0 auto;
+  max-width: 100%;
+  scroll-snap-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border-outer);
+  box-shadow: 2px 2px 0 var(--shadow-hard);
+}
+
+.shots:has(> :nth-child(2)) a {
+  max-width: 88%;
+}
+
+.shots img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(60dvh, 28rem);
+  object-fit: contain;
 }
 
 .gear {
@@ -1336,7 +1635,7 @@ dialog.inspect form .btn {
 }
 
 .gear h4 {
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
@@ -1390,304 +1689,66 @@ dialog.inspect form .btn {
 }
 
 /* ==========================================================================
-   World Map / Career & Education (.journey, .map, .stop, .walker, .panel)
+   Career Pass (.milestones, .milestone)
    ========================================================================== */
-.journey {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.map-window {
-  padding: 0;
-  overflow: hidden;
-}
-
-.map-scroll {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  border-bottom: 2px solid var(--border-outer);
-}
-
-.map {
+.milestones {
   position: relative;
-  height: 18.5rem;
-  min-width: max(100%, calc(var(--stops, 1) * 68px));
-  /* Calm pixel overworld meadow */
-  background-color: var(--grass);
-  box-shadow:
-    inset 0 6px 0 var(--grass-lo),
-    inset 0 -6px 0 var(--grass-lo);
-  overflow: hidden;
-}
-
-.map-decor {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.map-tree {
-  position: absolute;
-  width: 28px;
-  height: auto;
-  opacity: 0.9;
-}
-
-.map-tree-1 {
-  top: 8px;
-  left: 2%;
-}
-
-.map-tree-3 {
-  top: 10px;
-  right: 22%;
-}
-
-.map-tree-4 {
-  bottom: 10px;
-  right: 2%;
-}
-
-.map-pond {
-  position: absolute;
-  bottom: 10px;
-  left: 24%;
-  width: 56px;
-  height: auto;
-}
-
-.map-tuft {
-  position: absolute;
-  width: 16px;
-  height: auto;
-  opacity: 0.85;
-}
-
-.map-tuft-1 {
-  top: 22%;
-  left: 16%;
-}
-
-.map-tuft-2 {
-  top: 52%;
-  left: 44%;
-}
-
-.map-tuft-3 {
-  bottom: 18%;
-  left: 64%;
-}
-
-.map-tuft-4 {
-  top: 20%;
-  right: 8%;
-}
-
-.map-flowers {
-  position: absolute;
-  width: 20px;
-  height: auto;
-}
-
-.map-flowers-1 {
-  bottom: 14%;
-  left: 38%;
-}
-
-.map-flowers-2 {
-  top: 18%;
-  left: 56%;
-}
-
-.map-road {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.map-road polyline {
-  fill: none;
-  stroke-linejoin: miter;
-  stroke-linecap: square;
-}
-
-.map-road-edge {
-  stroke: var(--path-edge);
-  stroke-width: 14;
-}
-
-.map-road-fill {
-  stroke: var(--path);
-  stroke-width: 8;
-}
-
-.map-road-stones {
-  stroke: var(--path-hi);
-  stroke-width: 2;
-  stroke-dasharray: 4 6;
-  opacity: 0.55;
-}
-
-.stop {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  transform: translate(-50%, -50%);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.15rem;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0.25rem 0.35rem;
-  background-color: var(--bg-elevated);
-  color: var(--ink);
-  border: 2px solid var(--border-outer);
-  box-shadow:
-    inset 2px 2px 0 var(--border-frame-hi),
-    inset -2px -2px 0 var(--border-frame-lo),
-    3px 3px 0 var(--shadow-hard);
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.stop:hover {
-  transform: translate(-50%, calc(-50% - 2px));
-  border-color: var(--accent);
-}
-
-.stop[data-found]::after {
-  content: "✓";
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  width: 16px;
-  height: 16px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-pixel);
-  font-size: 0.65rem;
-  line-height: 1;
-  background-color: var(--found-border);
-  color: #ffffff;
-  border: 2px solid var(--border-outer);
-}
-
-.stop[data-active] {
-  z-index: 4;
-  background-color: var(--bg-slot);
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 2px var(--border-outer),
-    0 0 0 4px var(--accent),
-    4px 4px 0 var(--shadow-hard);
-}
-
-.stop[data-active]::before {
-  content: "▲";
-  position: absolute;
-  bottom: -15px;
-  left: 50%;
-  translate: -50% 0;
-  font-family: var(--font-pixel);
-  font-size: 0.7rem;
-  line-height: 1;
-  color: var(--accent);
-  text-shadow: 0 1px 0 var(--border-outer);
-}
-
-.stop-icon {
-  width: 22px;
-  height: 22px;
-}
-
-.stop-year {
-  font-family: var(--font-pixel);
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.walker {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 30px;
-  height: 38px;
-  translate: -50% calc(-100% - 34px);
-  pointer-events: none;
-  z-index: 5;
-  transition:
-    left 0.45s cubic-bezier(0.4, 0, 0.2, 1),
-    top 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-  filter: drop-shadow(0 3px 0 var(--border-outer));
-}
-
-.walker svg {
-  width: 100%;
-  height: 100%;
-  animation: walker-bob 0.9s steps(2, end) infinite;
-}
-
-.map[data-facing="left"] .walker svg {
-  scale: -1 1;
-}
-
-.map-controls {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background-color: var(--bg-slot);
-}
-
-.map-controls [data-walk="-1"]::before {
-  content: "◀";
-  font-size: 0.75rem;
-}
-
-.map-controls [data-walk="1"]::after {
-  content: "▶";
-  font-size: 0.75rem;
-}
-
-.panels {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding-left: 1.15rem;
 }
 
-.panel {
+.milestones::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.25rem;
+  width: 4px;
+  background-color: var(--path);
+  border: 1px solid var(--border-outer);
+}
+
+.milestone {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
-.panel-dates {
+.milestones .milestone::before {
+  content: "";
+  position: absolute;
+  left: -1.15rem;
+  top: 1.15rem;
+  width: 12px;
+  height: 12px;
+  background-color: var(--accent);
+  border: 2px solid var(--border-outer);
+}
+
+.milestones .milestone[data-kind="study"]::before {
+  background-color: var(--sky-accent);
+}
+
+.milestone-dates {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-pixel);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   letter-spacing: 0.02em;
+  line-height: 1.2;
   color: var(--accent);
 }
 
-.panel h3 {
+.milestone h3 {
   font-size: 1.55rem;
 }
 
-.panel-place {
+.milestone-place {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1695,11 +1756,12 @@ dialog.inspect form .btn {
   font-family: var(--font-pixel);
   font-size: 1.2rem;
   letter-spacing: 0.02em;
+  line-height: 1.2;
   color: var(--ink-muted);
 }
 
-.panel-text {
-  margin-top: 0.25rem;
+.milestone-text {
+  margin-top: 0.2rem;
   font-size: 1rem;
   line-height: 1.65;
   color: var(--ink);
@@ -1723,7 +1785,6 @@ dialog.inspect form .btn {
   overflow: hidden;
 }
 
-/* Courier airmail / wax ribbon stripe across the top of the letter */
 .letter::before {
   content: "";
   position: absolute;
@@ -1770,7 +1831,7 @@ dialog.inspect form .btn {
 
 .field textarea {
   resize: vertical;
-  min-height: 7.5rem;
+  min-height: 7rem;
 }
 
 .field input:focus-visible,
@@ -1835,65 +1896,6 @@ dialog.inspect form .btn {
 }
 
 /* ==========================================================================
-   Toast & 200 OK Finish Message
-   ========================================================================== */
-.toast {
-  position: fixed;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: calc(var(--places-h) + 0.75rem + env(safe-area-inset-bottom, 0px));
-  z-index: 50;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background-color: var(--bg-elevated);
-  color: var(--ink);
-  border: 2px solid var(--border-outer);
-  box-shadow:
-    inset 2px 2px 0 var(--border-frame-hi),
-    inset -2px -2px 0 var(--border-frame-lo),
-    4px 4px 0 var(--shadow-hard);
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.toast p {
-  font-family: var(--font-pixel);
-  font-size: 1.2rem;
-  letter-spacing: 0.02em;
-  line-height: 1.3;
-}
-
-.toast[data-show] {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.toast-done {
-  background-color: var(--found-bg);
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 2px var(--border-outer),
-    inset 2px 2px 0 var(--leaf-hi),
-    inset -2px -2px 0 var(--leaf-lo),
-    5px 5px 0 var(--shadow-hard);
-}
-
-.toast-done p::before {
-  content: "★ ";
-  color: var(--accent);
-}
-
-.toast-done .btn {
-  background-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-/* ==========================================================================
    Footer
    ========================================================================== */
 .footer {
@@ -1912,25 +1914,46 @@ dialog.inspect form .btn {
 }
 
 /* ==========================================================================
-   Keyframes (lightweight CSS-only pixel motion)
+   Keyframes
    ========================================================================== */
-@keyframes hero-bob {
+@keyframes rider-bob {
   0%,
   100% {
     translate: -50% 0;
   }
   50% {
-    translate: -50% -3px;
+    translate: -50% -2px;
   }
 }
 
-@keyframes walker-bob {
+@keyframes frame-a {
   0%,
-  100% {
-    translate: 0 0;
+  49.9% {
+    opacity: 1;
   }
-  50% {
-    translate: 0 -3px;
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes frame-b {
+  0%,
+  49.9% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes road-scroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -32px;
   }
 }
 
@@ -1953,25 +1976,123 @@ dialog.inspect form .btn {
   }
 }
 
+@keyframes talk-celebrate {
+  from {
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* ==========================================================================
-   Responsive Breakpoints (Phone -> Tablet -> Desktop)
+   Responsive Breakpoints
    ========================================================================== */
+@media (max-width: 440px) {
+  html[data-mode="title"] .title-card .actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  /* The full name on two lines next to the Play button */
+  .hud-name span {
+    font-size: 1.05rem;
+    line-height: 1;
+    white-space: normal;
+  }
+
+  .pad-key {
+    min-width: 64px;
+    min-height: 64px;
+    font-size: 1.2rem;
+    padding: 0 0.45rem;
+  }
+}
+
 @media (min-width: 480px) {
   main {
     padding: 1rem 1.25rem 2.5rem;
   }
 
   .hud {
-    padding: 0 1rem;
-    gap: 0.75rem;
+    padding: 0 0.85rem;
+    gap: 0.65rem;
   }
 
-  .hud-progress {
-    min-width: 7.5rem;
+  .cheer {
+    top: 2.95rem;
   }
 
   .slots {
     grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+}
+
+/* Single unified slim top bar in Play mode for landscape phones, tablets & desktop */
+@media (min-width: 640px) {
+  html[data-mode="play"] {
+    --hud-h: 48px;
+  }
+
+  html[data-mode="play"] .hud {
+    height: 48px;
+    box-shadow:
+      inset 0 -2px 0 var(--border-frame-lo),
+      0 3px 0 var(--shadow-hard);
+  }
+
+  html[data-mode="play"] .hud-name {
+    flex: 0 1 auto;
+  }
+
+  html[data-mode="play"] .places {
+    top: 0;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0 0.25rem;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    z-index: 41;
+  }
+
+  html[data-mode="play"] .place {
+    flex-direction: row;
+    gap: 0.35rem;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 0.6rem;
+    font-size: 1rem;
+    border-right: 0;
+    border: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  html[data-mode="play"] .place[aria-current="step"] {
+    border-color: var(--border-outer);
+  }
+
+  html[data-mode="play"] .place:has(~ .place[aria-current="step"])::after {
+    position: static;
+    margin-left: 0.1rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Keep the centered 5 steps clear of the site name on medium widths in Play mode */
+@media (min-width: 640px) and (max-width: 979px) {
+  html[data-mode="play"] .hud-name span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -1985,19 +2106,15 @@ dialog.inspect form .btn {
   }
 
   .hud {
-    padding: 0 1.5rem;
+    padding: 0 1.25rem;
   }
 
   .hud-name {
     font-size: 1.3rem;
   }
 
-  .hud-progress {
-    min-width: 9.5rem;
-  }
-
-  /* Places docks directly under HUD at top on wide screens */
-  .places {
+  /* In Read & no-JS views, dock .places right under the HUD at top */
+  html:not([data-mode="play"]) .places {
     position: sticky;
     top: var(--hud-h);
     bottom: auto;
@@ -2013,7 +2130,7 @@ dialog.inspect form .btn {
       0 3px 0 var(--shadow-hard);
   }
 
-  .place {
+  html:not([data-mode="play"]) .place {
     flex-direction: row;
     gap: 0.5rem;
     min-height: 44px;
@@ -2023,28 +2140,35 @@ dialog.inspect form .btn {
     border: 2px solid transparent;
   }
 
-  .place[aria-current="true"] {
+  html:not([data-mode="play"]) .place[aria-current] {
     border-color: var(--border-outer);
   }
 
-  .place[aria-current="true"]::before {
+  html:not([data-mode="play"]) .place[aria-current]::before {
     top: auto;
     bottom: 0;
-    height: 3px;
   }
 
   main {
     padding: 1.5rem 2rem 3rem;
-    gap: 3.5rem;
+    gap: 3.25rem;
   }
 
   .scenery {
     height: 14rem;
   }
 
-  .scenery-hero {
-    width: 56px;
-    height: 70px;
+  .scenery-rider {
+    width: 84px;
+    height: 78px;
+  }
+
+  html[data-mode="title"] .title-card {
+    padding: 1.75rem 2rem;
+  }
+
+  html[data-mode="title"] .title-card .actions {
+    max-width: 27rem;
   }
 
   .sheet {
@@ -2058,18 +2182,6 @@ dialog.inspect form .btn {
     width: 9.5rem;
     height: 9.5rem;
     margin: 0;
-  }
-
-  .sheet-stats {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem 1.5rem;
-  }
-
-  .sheet-stats h2,
-  .sheet-stats .note {
-    grid-column: 1 / -1;
   }
 
   .chests {
@@ -2086,56 +2198,146 @@ dialog.inspect form .btn {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  dialog.inspect {
+  .post {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  /* Centered 640px RPG dialog on wide screens */
+  dialog.talk {
     inset: 0;
     margin: auto;
-    width: min(29rem, calc(100vw - 2rem));
-    padding: 1.5rem;
+    width: min(40rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+    max-height: min(82dvh, 46rem);
+    border-bottom: 2px solid var(--border-outer);
+    padding: 1.25rem 1.5rem;
     box-shadow:
       inset 2px 2px 0 var(--border-frame-hi),
       inset -2px -2px 0 var(--border-frame-lo),
       6px 6px 0 var(--shadow-hard);
   }
 
-  dialog.inspect form .btn {
+  dialog.talk > form {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  dialog.talk > form .btn {
     width: auto;
-  }
-
-  .map {
-    height: 19.5rem;
-  }
-
-  .post {
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-
-  .toast {
-    left: auto;
-    right: 1.5rem;
-    bottom: 1.5rem;
-    max-width: 26rem;
+    min-width: 9.5rem;
   }
 }
 
-@media (min-width: 1024px) {
-  .sheet {
-    grid-template-columns: 10.5rem minmax(0, 1fr) 16.5rem;
-    gap: 1.75rem;
+/* Short landscape phones (e.g. 844x390, 667x375) */
+@media (max-height: 460px) {
+  :root {
+    --hud-h: 46px;
   }
 
-  .sheet-portrait {
-    width: 10.5rem;
-    height: 10.5rem;
+  html[data-mode="title"] .screen-hero {
+    padding: 0.35rem 0.75rem 5.15rem;
   }
 
-  .sheet-stats {
+  html[data-mode="title"] .scenery-ground {
+    height: 2.5rem;
+    background: linear-gradient(
+      to bottom,
+      var(--grass-hi) 0 3px,
+      var(--grass) 3px 8px,
+      var(--path-edge) 8px 11px,
+      var(--path) 11px 32px,
+      var(--path-edge) 32px 35px,
+      var(--grass) 35px 100%
+    );
+  }
+
+  html[data-mode="title"] .scenery-ground::after {
+    top: 19px;
+  }
+
+  html[data-mode="title"] .scenery-hills {
+    bottom: 2.3rem;
+    height: 3.75rem;
+  }
+
+  html[data-mode="title"] .scenery-prop {
+    bottom: 2.15rem;
+  }
+
+  html[data-mode="title"] .scenery-lamp {
+    bottom: 2rem;
+  }
+
+  html[data-mode="title"] .scenery-rider {
+    bottom: 0.65rem;
+    width: 64px;
+    height: 60px;
+  }
+
+  html[data-mode="title"] .title-card {
+    width: min(40rem, 100%);
+    padding: 0.65rem 1rem;
+    gap: 0.35rem;
+  }
+
+  html[data-mode="title"] .title-card h1 {
+    font-size: clamp(1.85rem, 4.8vw, 2.4rem);
+  }
+
+  html[data-mode="title"] .title-role {
+    font-size: 1.05rem;
+    padding: 0.1rem 0.55rem;
+  }
+
+  html[data-mode="title"] .title-card .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: none;
+    margin-top: 0.15rem;
+  }
+
+  html[data-mode="title"] #play {
     grid-column: auto;
-    grid-template-columns: 1fr;
-    padding-top: 0;
-    padding-left: 1.5rem;
-    border-top: 0;
-    border-left: 2px dashed var(--border-frame-lo);
+    width: auto;
+    min-height: 44px;
+    font-size: 1.25rem;
+    padding: 0.45rem 1.1rem;
+  }
+
+  .game-hud {
+    top: 0.35rem;
+  }
+
+  .cheer {
+    top: 2.55rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 1.05rem;
+    -webkit-line-clamp: 2;
+  }
+
+  .pad {
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .pad-key {
+    min-width: 64px;
+    min-height: 64px;
+    font-size: 1.2rem;
+  }
+
+  dialog.talk {
+    max-height: 86dvh;
+    padding: 0.7rem 0.9rem;
+  }
+
+  dialog.talk[open] {
+    gap: 0.5rem;
+  }
+
+  html:not([data-mode="play"]) .places {
+    position: static;
   }
 }
 
@@ -2143,15 +2345,22 @@ dialog.inspect form .btn {
    Reduced Motion
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html.scroll-smooth {
     scroll-behavior: auto;
   }
 
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     transition-duration: 0.001ms !important;
+  }
+
+  .scenery-rider .rider-a {
+    opacity: 1;
+  }
+
+  .scenery-rider .rider-b {
+    display: none;
   }
 }
