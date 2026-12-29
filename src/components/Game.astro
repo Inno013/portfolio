@@ -1,0 +1,66 @@
+<div id="game" class="game">
+  <canvas id="view" role="img" aria-label="Side-scrolling road with the courier on a scooter"></canvas>
+
+  <div class="game-hud">
+    <p id="goal" class="goal"></p>
+    <button type="button" id="bag" class="bag"></button>
+  </div>
+  <p id="cheer" class="cheer" role="status"></p>
+
+  <!-- For touch only. The keyboard does the same, and the read view has everything without playing. -->
+  <div class="pad" aria-hidden="true">
+    <div class="pad-group">
+      <span class="pad-key" data-key="left">◀</span>
+      <span class="pad-key" data-key="right">▶</span>
+    </div>
+    <div class="pad-group">
+      <span class="pad-key" data-key="act" hidden>Open</span>
+      <span class="pad-key" data-key="jump">Jump</span>
+    </div>
+  </div>
+
+  <dialog id="talk" class="window talk" aria-labelledby="talk-place">
+    <p id="talk-place" class="screen-place"></p>
+    <p id="talk-note" class="talk-note" hidden></p>
+    <div id="talk-body" class="talk-body"></div>
+    <form method="dialog"><button class="btn btn-primary" id="talk-close">Drive on</button></form>
+  </dialog>
+</div>
+
+<style is:global>
+  /* Behaviour, not looks: which of the three views is on, and a game that fills the screen without scrolling. */
+  html:not(.js) :is(.game, .hud-theme, a[href="#play"]),
+  html:not([data-mode="play"]) :is(.game, .hud-read),
+  html:not([data-mode="title"]) #read,
+  html[data-mode="play"] :is(main, footer, .hud-play),
+  html[data-mode="title"] :is(main > :not(#hero-section), .sheet, footer, .places, .hud-play) {
+    display: none;
+  }
+  html[data-mode="play"] {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .game {
+    position: fixed;
+    inset: var(--hud-h, 0) 0 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #view {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .talk {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .talk-body {
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>

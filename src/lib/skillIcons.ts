@@ -65,6 +65,13 @@ import {
   siJira,
   siNotion,
   siBun,
+  siRabbitmq,
+  siApachekafka,
+  siApachecassandra,
+  siSwagger,
+  siPostman,
+  siClaude,
+  siOpenjdk,
 } from "simple-icons";
 
 type SimpleIcon = { path: string; hex: string; title: string };
@@ -118,7 +125,7 @@ const iconMap: Record<string, SimpleIcon> = {
   go: siGo,
   golang: siGo,
   rust: siRust,
-  // java: no icon available in this simple-icons version
+  java: siOpenjdk,
   kotlin: siKotlin,
   swift: siSwift,
   dart: siDart,
@@ -138,6 +145,11 @@ const iconMap: Record<string, SimpleIcon> = {
   firebase: siFirebase,
   supabase: siSupabase,
   graphql: siGraphql,
+  cassandra: siApachecassandra,
+
+  // Messaging
+  rabbitmq: siRabbitmq,
+  kafka: siApachekafka,
 
   // Design
   figma: siFigma,
@@ -179,6 +191,9 @@ const iconMap: Record<string, SimpleIcon> = {
   shopify: siShopify,
   jira: siJira,
   notion: siNotion,
+  swagger: siSwagger,
+  postman: siPostman,
+  claudecode: siClaude,
 
   // Version control
   git: siGit,
@@ -188,21 +203,32 @@ const iconMap: Record<string, SimpleIcon> = {
 
 /** Lookup icon by skill name. Returns `null` if no match found. */
 export function getSkillIcon(name: string): SimpleIcon | null {
-  return iconMap[normalise(name)] ?? null;
+  return iconMap[normalise(name)] ?? iconMap[normalise(name.split("(")[0])] ?? null;
 }
+
+/** Two angle brackets, for skills without a logo. */
+const CODE = "M8 5 1 12l7 7 2-2-5-5 5-5zM16 5l-2 2 5 5-5 5 2 2 7-7z";
 
 /**
  * Returns an inline SVG string ready for use in HTML/Astro.
  * Falls back to a generic code icon when skill is unknown.
  */
 export function getSkillSvg(name: string, className = ""): string {
-  const icon = getSkillIcon(name);
   const cls = className ? ` class="${className}"` : "";
+  const path = getSkillIcon(name)?.path ?? CODE;
+  return `<svg${cls} role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="${path}"/></svg>`;
+}
 
-  if (icon) {
-    return `<svg${cls} role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="${icon.path}"/></svg>`;
-  }
-
-  // Generic code / terminal fallback icon
-  return `<svg${cls} role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+/**
+ * Whether a text mentions a skill, under any name that shares its icon ("Golang" for "Go").
+ * Only capitalised words count, so "go live" is not Go.
+ * shortcut: skill names of several words ("Claude Code") never match, add phrase matching if one needs it.
+ */
+export function mentions(text: string, skill: string): boolean {
+  const words = (text.match(/[A-Z][\w.+#]*/g) ?? []).map(normalise);
+  return skill
+    .split(/[()/]/)
+    .map(normalise)
+    .filter(Boolean)
+    .some((name) => words.some((w) => w === name || (name in iconMap && iconMap[w] === iconMap[name])));
 }

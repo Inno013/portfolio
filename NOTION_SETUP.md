@@ -54,9 +54,9 @@ Buat 5 database baru di Notion (bisa di satu halaman yang sama). Untuk setiap da
 | ------------- | --------- | ----------------------------------------------------------------------- |
 | Name          | Title     | Nama skill (contoh: "TypeScript")                                       |
 | Category      | Select    | Pilihan: `Frontend`, `Backend`, `Database`, `Design`, `Tools`, `Mobile` |
-| Level         | Number    | Persentase kemampuan: 0–100                                             |
+| Level         | Number    | Tidak ditampilkan di situs (boleh dikosongkan)                          |
 | Icon          | Rich Text | Emoji (contoh: "🟦", "⚛️", "🚀")                                        |
-|            | Number    | Urutan tampil (1 = paling atas)                                         |
+| Order         | Number    | Urutan tampil (1 = paling atas)                                         |
 
 ---
 
@@ -69,13 +69,21 @@ Buat 5 database baru di Notion (bisa di satu halaman yang sama). Untuk setiap da
 | Title         | Title         | Nama project                                     |
 | Description   | Rich Text     | Deskripsi singkat project                        |
 | Tags          | Multi-select  | Teknologi yang dipakai (contoh: React, Node.js)  |
-| Live URL      | URL           | Link demo/live (opsional)                        |
+| Live URL      | URL           | Link prototype atau demo, misalnya Figma (opsional)  |
 | GitHub URL    | URL           | Link repository GitHub (opsional)                |
-| Image         | Files & Media | Screenshot/thumbnail project                     |
-| Image URL     | URL           | Alternatif: link gambar langsung                 |
-| Featured      | Checkbox      | ✅ untuk proyek unggulan (tampil lebih besar)    |
-| Status        | Select        | `Active` atau `Archived` (Archived tidak tampil) |
+| Image         | Files & Media | Gambar project, boleh lebih dari satu            |
+| Image URL     | URL           | Alternatif: link langsung ke satu gambar         |
+| Featured      | Checkbox      | ✅ untuk proyek unggulan (diberi label "Main quest") |
+| Status        | Status        | `Not started`, `In progress`, atau `Done` (tampil sebagai status quest) |
 | Order         | Number        | Urutan tampil                                    |
+
+**Menambah gambar atau prototype project**
+
+1. Buka project di database ini, lalu unggah satu atau beberapa gambar ke kolom **Image** (PNG, JPG, WebP, atau GIF). Gambar pertama tampil di papan gedung dalam game, dan semuanya tampil di jendela project.
+2. Isi **Live URL** dengan link prototype. Tombol "Open the prototype" muncul otomatis dan membukanya di tab baru.
+3. Jalankan deploy ulang di Vercel. Gambar disalin ke situs saat build, jadi perubahan di Notion baru terlihat setelah deploy.
+
+Project tanpa gambar tetap tampil lengkap, dengan gambar denah di papannya.
 
 ---
 
@@ -217,24 +225,6 @@ Agar website otomatis rebuild saat kamu update Notion:
 
 ---
 
-## Struktur File Final
+## Struktur File
 
-```
-src/
-├── components/
-│   ├── Header.astro
-│   ├── HeroSection.astro          ← data profile dari Notion
-│   └── sections/
-│       ├── SkillsSection.astro    ← data skills dari Notion
-│       ├── ProjectsSection.astro  ← data projects dari Notion
-│       ├── CareerEducationSection.astro  ← career + education dari Notion
-│       └── ContactSection.astro   ← form via Formspree
-├── lib/
-│   └── notion.ts                  ← semua fungsi fetch Notion API
-├── types/
-│   └── index.ts                   ← TypeScript types
-├── pages/
-│   └── index.astro               ← halaman utama, fetch semua data
-└── layouts/
-    └── Layout.astro              ← layout + SEO meta tags
-```
+Lihat [README.md](./README.md#-project-structure).

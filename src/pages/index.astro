@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Game from "../components/Game.astro";
 import Header from "../components/Header.astro";
 import HeroSection from "../components/HeroSection.astro";
 import SkillsSection from "../components/sections/SkillsSection.astro";
@@ -13,6 +14,7 @@ import {
   getExperiences,
   getEducation,
 } from "../lib/notion";
+import { byCategory, journey } from "../lib/game";
 
 // Fetch all data at build time (SSG)
 const [profile, skills, projects, experiences, education] = await Promise.all([
@@ -30,22 +32,22 @@ const formspreeId = import.meta.env.FORMSPREE_ID ?? "";
   title={`${profile.name} — ${profile.role}`}
   description={profile.description.slice(0, 160)}
 >
-  <Header />
+  <Header name={profile.name} />
   <main>
     <HeroSection profile={profile} />
-    <SkillsSection skills={skills} />
-    <ProjectsSection projects={projects} />
-    <CareerEducationSection experiences={experiences} education={education} />
+    <SkillsSection groups={byCategory(skills)} projects={projects} experiences={experiences} />
+    <ProjectsSection projects={projects} skills={skills} />
+    <CareerEducationSection milestones={journey(experiences, education)} />
     <ContactSection profile={profile} formspreeId={formspreeId} />
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-pr-green/10 py-8 text-center">
-    <p class="text-white/40 dark:text-black/50 text-sm">
-      © {new Date().getFullYear()} <span class="text-pr-green dark:text-pr-magenta">{profile.name}</span>.
-    </p>
-    <p class="text-white/60 dark:text-black/70 text-sm">
-      Designed & developed with passion.
-    </p>
+  <Game />
+
+  <footer class="footer">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
   </footer>
+
+  <script>
+    import "../scripts/site";
+  </script>
 </Layout>

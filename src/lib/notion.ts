@@ -6,6 +6,7 @@ import type {
   Experience,
   Education,
 } from "../types/index";
+import { webLink } from "./webLink";
 
 // ============================================================
 // Notion Client
@@ -65,7 +66,7 @@ export async function getProfile(): Promise<Profile> {
       role: richText(props["Role"]?.rich_text) || FALLBACK.role,
       description:
         richText(props["Description"]?.rich_text) || FALLBACK.description,
-      cvUrl: props["CV URL"]?.url || FALLBACK.cvUrl,
+      cvUrl: webLink(props["CV URL"]?.url) ?? FALLBACK.cvUrl,
       email: props["Email"]?.email || FALLBACK.email,
       phone: props["Phone"]?.phone_number || FALLBACK.phone,
       profileImage:
@@ -74,11 +75,11 @@ export async function getProfile(): Promise<Profile> {
         props["Profile Image"]?.files?.[0]?.external?.url ||
         FALLBACK.profileImage,
       socialLinks: {
-        facebook: props["Facebook"]?.url || undefined,
-        instagram: props["Instagram"]?.url || undefined,
-        whatsapp: props["WhatsApp"]?.url || undefined,
-        linkedin: props["LinkedIn"]?.url || undefined,
-        github: props["GitHub"]?.url || undefined,
+        facebook: webLink(props["Facebook"]?.url),
+        instagram: webLink(props["Instagram"]?.url),
+        whatsapp: webLink(props["WhatsApp"]?.url),
+        linkedin: webLink(props["LinkedIn"]?.url),
+        github: webLink(props["GitHub"]?.url),
       },
     };
   } catch (err) {
@@ -96,7 +97,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "1",
       name: "TypeScript",
       category: "Frontend",
-      level: 85,
       icon: "🟦",
       order: 1,
     },
@@ -104,7 +104,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "2",
       name: "React",
       category: "Frontend",
-      level: 80,
       icon: "⚛️",
       order: 2,
     },
@@ -112,7 +111,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "3",
       name: "Astro",
       category: "Frontend",
-      level: 75,
       icon: "🚀",
       order: 3,
     },
@@ -120,7 +118,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "4",
       name: "Node.js",
       category: "Backend",
-      level: 78,
       icon: "🟩",
       order: 4,
     },
@@ -128,7 +125,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "5",
       name: "PostgreSQL",
       category: "Database",
-      level: 70,
       icon: "🐘",
       order: 5,
     },
@@ -136,7 +132,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "6",
       name: "Figma",
       category: "Design",
-      level: 72,
       icon: "🎨",
       order: 6,
     },
@@ -144,7 +139,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "7",
       name: "Docker",
       category: "Tools",
-      level: 65,
       icon: "🐳",
       order: 7,
     },
@@ -152,7 +146,6 @@ export async function getSkills(): Promise<Skill[]> {
       id: "8",
       name: "Git",
       category: "Tools",
-      level: 88,
       icon: "📦",
       order: 8,
     },
@@ -173,7 +166,6 @@ export async function getSkills(): Promise<Skill[]> {
         id: page.id,
         name: richText(props["Name"]?.title) || "Skill",
         category: props["Category"]?.select?.name || "Other",
-        level: props["Level"]?.number ?? 50,
         icon: richText(props["Icon"]?.rich_text) || "⚡",
         order: props["Order"]?.number ?? 99,
       };
@@ -197,7 +189,7 @@ export async function getProjects(): Promise<Project[]> {
       tags: ["Astro", "TypeScript", "Notion", "Tailwind CSS"],
       liveUrl: "#",
       githubUrl: "#",
-      imageUrl: "",
+      images: [],
       featured: true,
       order: 1,
     },
@@ -209,7 +201,7 @@ export async function getProjects(): Promise<Project[]> {
       tags: ["Next.js", "Node.js", "PostgreSQL", "Stripe"],
       liveUrl: "#",
       githubUrl: "#",
-      imageUrl: "",
+      images: [],
       featured: true,
       order: 2,
     },
@@ -221,7 +213,7 @@ export async function getProjects(): Promise<Project[]> {
       tags: ["React", "Firebase", "Tailwind CSS"],
       liveUrl: "#",
       githubUrl: "#",
-      imageUrl: "",
+      images: [],
       featured: false,
       order: 3,
     },
@@ -241,22 +233,21 @@ export async function getProjects(): Promise<Project[]> {
 
     return res.results.map((page: any) => {
       const props = page.properties;
-      const files = props["Image"]?.files ?? [];
-      const imageUrl =
-        files[0]?.file?.url ||
-        files[0]?.external?.url ||
-        props["Image URL"]?.url ||
-        "";
+      const images = [
+        ...(props["Image"]?.files ?? []).map((f: any) => f.file?.url || f.external?.url),
+        props["Image URL"]?.url,
+      ].filter(Boolean);
 
       return {
         id: page.id,
         title: richText(props["Title"]?.title) || "Project",
         description: richText(props["Description"]?.rich_text) || "",
         tags: props["Tags"]?.multi_select?.map((t: any) => t.name) ?? [],
-        liveUrl: props["Live URL"]?.url || undefined,
-        githubUrl: props["GitHub URL"]?.url || undefined,
-        imageUrl,
+        liveUrl: webLink(props["Live URL"]?.url),
+        githubUrl: webLink(props["GitHub URL"]?.url),
+        images,
         featured: props["Featured"]?.checkbox ?? false,
+        status: props["Status"]?.status?.name || undefined,
         order: props["Order"]?.number ?? 99,
       };
     });

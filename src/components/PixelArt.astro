@@ -1,0 +1,29 @@
+---
+import type { Sprite } from "../lib/sprites";
+
+export interface Props {
+  sprite: Sprite;
+  class?: string;
+}
+
+const { sprite, class: className } = Astro.props;
+
+// One path per colour, made of horizontal runs, keeps the page small and light on elements.
+const paths = Object.entries(sprite.colors).map(([key, fill]) => ({
+  fill,
+  d: sprite.rows
+    .flatMap((row, y) => [...row.matchAll(/(.)\1*/g)].map((run) => ({ run, y })))
+    .filter(({ run }) => run[1] === key)
+    .map(({ run, y }) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)
+    .join(""),
+}));
+---
+
+<svg
+  class={className}
+  viewBox={`0 0 ${sprite.rows[0].length} ${sprite.rows.length}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {paths.map((p) => p.d && <path d={p.d} style={`fill:${p.fill}`} />)}
+</svg>
