@@ -8,10 +8,15 @@ export interface Props {
 
 const { sprite, class: className } = Astro.props;
 
-// One <rect> per run of equal pixels keeps the markup small.
-const rects = sprite.rows.flatMap((row, y) =>
-  [...row.matchAll(/([^.])\1*/g)].map((run) => ({ x: run.index, y, width: run[0].length, fill: sprite.colors[run[1]] })),
-);
+// One path per colour, made of horizontal runs, keeps the page small and light on elements.
+const paths = Object.entries(sprite.colors).map(([key, fill]) => ({
+  fill,
+  d: sprite.rows
+    .flatMap((row, y) => [...row.matchAll(/(.)\1*/g)].map((run) => ({ run, y })))
+    .filter(({ run }) => run[1] === key)
+    .map(({ run, y }) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)
+    .join(""),
+}));
 ---
 
 <svg
@@ -20,5 +25,5 @@ const rects = sprite.rows.flatMap((row, y) =>
   shape-rendering="crispEdges"
   aria-hidden="true"
 >
-  {rects.map((r) => <rect x={r.x} y={r.y} width={r.width} height="1" style={`fill:${r.fill}`} />)}
+  {paths.map((p) => p.d && <path d={p.d} style={`fill:${p.fill}`} />)}
 </svg>

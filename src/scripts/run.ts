@@ -44,12 +44,14 @@ function say(text: string, done = false) {
   toastTimer = window.setTimeout(() => delete toast.dataset.show, done ? 12000 : 2200);
 }
 
-function find(...elements: HTMLElement[]) {
-  const fresh = elements.filter((el) => !finds.includes(el.dataset.loot!));
+/** Marks elements as found. The first one is what the visitor picked, so it gets a message. */
+function find(picked: HTMLElement | null, ...others: HTMLElement[]) {
+  const isNew = (el: HTMLElement | null) => !!el && !finds.includes(el.dataset.loot!);
+  const fresh = [picked, ...others].filter(isNew) as HTMLElement[];
   if (!fresh.length) return;
+  const label = isNew(picked) && picked!.dataset.label;
   finds.push(...fresh.map((el) => el.dataset.loot!));
   save("finds", JSON.stringify(finds));
-  const label = fresh.find((el) => el.dataset.label)?.dataset.label;
   if (showProgress() === 100) say("200 OK. You explored the whole kingdom!", true);
   else if (label) say(`Found: ${label}`);
 }
@@ -61,7 +63,7 @@ const sections = $$("section[data-loot]");
 const arriving = new IntersectionObserver(
   (entries) => {
     for (const { isIntersecting, target } of entries) {
-      if (isIntersecting) find(target as HTMLElement, ...$$("details[open], [data-stop][data-active]", target));
+      if (isIntersecting) find(null, target as HTMLElement, ...$$("details[open], [data-stop][data-active]", target));
     }
   },
   { rootMargin: "0px 0px -25% 0px" },

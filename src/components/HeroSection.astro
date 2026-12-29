@@ -31,7 +31,15 @@ const { profile, stats } = Astro.props;
 
   <div class="window sheet">
     <div class="sheet-portrait">
-      <img src={profile.profileImage} alt={profile.name} width="320" height="320" fetchpriority="high" />
+      <PixelArt sprite={hero} class="portrait-fallback" />
+      <img
+        src={profile.profileImage}
+        alt={profile.name}
+        width="320"
+        height="320"
+        fetchpriority="high"
+        onerror="this.remove()"
+      />
     </div>
 
     <div class="sheet-main">
