@@ -1,63 +1,72 @@
-# Request Run: a 2D pixel RPG portfolio
+# Request Run: a playable pixel road trip
 
 ## Intent
 
-Looking through the portfolio should feel like playing a **2D pixel RPG**, while a recruiter in a hurry still
-finds every fact within one scroll. The owner is a backend engineer, so the hero is a **courier who carries
-requests through a pixel kingdom of services**. The visitor plays as him: each section is a place in that
-kingdom, exploring fills a progress bar, and finishing the route returns `200 OK`.
+The portfolio **is** a small 2D pixel RPG. The visitor drives a courier on a delivery scooter through a side-scrolling
+kingdom, step by step, and meets the owner's skills, projects and career on the road. It has to be fun for a few
+minutes, and the message has to land: *a backend engineer who builds systems and delivers them*.
 
-## Goals
+Owner's direction (2026-12-29): a full game with a character you can move, real steps, something like driving through
+skill gates; people must enjoy it and get the message; no skill scores; projects can carry pictures or a prototype.
 
-- Skills, projects, experience, education and contact are all shown as game screens.
-- Content still comes only from the Notion "Portofolio CMS" at build time. Notion itself is not changed.
-- Fast and comfortable on a phone: static HTML, one small script, thumb-reachable navigation.
-- Original: no characters, names, art, layouts or sounds from an existing game.
+## The trip
 
-## Non-goals
+| Step | Place | What you do | What it tells | Notion source |
+| --- | --- | --- | --- | --- |
+| 1 | Home | Meet the courier, learn to drive and jump | Who he is | Profile |
+| 2 | Skill Road | Collect skill tokens. Each category ends at a **boom gate** that lifts when you arrive and reads out the category | What he works with, and where he used it | Skills, with use found in project and job texts |
+| 3 | Project City | Deliver a parcel to each building. Its panel shows pictures, story, gear and prototype link | What he built | Projects |
+| 4 | Career Pass | Pass a milestone for each study and job, oldest first | How he got here | Education, Experience |
+| 5 | Post Office | Hand in the letter: `200 OK`, trip time, contact form | How to reach him | Profile, Formspree |
 
-Game engine or canvas, sound, accounts, leaderboards, a second language, new CMS fields.
+## Rules of play
 
-## Anti-goals
+- Move left and right, jump, and one action button. Keyboard, or on-screen buttons on touch devices.
+- **Nobody gets stuck and nothing is lost.** No lives, no game over. Tokens missed on the way fly to you at the gate.
+- Little bugs crawl on the road. Landing on one squashes it, driving into one bounces you back a little. Coffee gives a
+  short boost. Collecting a whole category before its gate earns a "Perfect gate" cheer.
+- At every project, milestone and the post office the scooter stops by itself the first time and an RPG text window opens.
+  One key or tap continues. Driving back and pressing the action button opens it again.
+- The step list in the top bar is also fast travel, so someone in a hurry can jump to Projects or Contact.
+- Progress in the trip is kept for the visit and offered as "Continue" on the title screen.
 
-- Hiding content behind play. Nothing is locked, and everything is readable without JavaScript.
-- Invented facts. Every number or badge is computed from Notion data.
+## For people who don't play
+
+The title screen offers **Start the trip**, **Read without playing** and **Download CV**. The read view is the same
+content as normal HTML. It is also what search engines, screen readers and visitors without JavaScript get, and links
+such as `#portfolio` open it directly.
+
+## Content rules
+
+- Content comes only from the Notion "Portofolio CMS" at build time. Notion itself is not changed.
+- Skill levels are not shown anywhere. Evidence replaces scores: "used in SIMARA-PPG".
+- Nothing invented: every fact shown comes from Notion.
+- Project pictures: all files in the existing `Image` column plus `Image URL`. They are downloaded and resized when the
+  site is built, because Notion's file links expire after an hour. A picture that can't be fetched is skipped with a
+  warning and never breaks the build. Without a picture the building shows a drawn blueprint.
+- Prototype: the existing `Live URL` column, opened in a new tab.
 
 ## Look
 
-- 2D pixel RPG: framed windows, tile terrain, pixel icons and one original hero sprite, a courier with a satchel.
-- Sprites are small text grids drawn as inline SVG at build time, so there are no image downloads.
-- Pixel font for headings, labels and numbers only. Paragraphs use a plain readable font.
-- Two moods of the same world: **night** (default, dark) and **day** (light).
-
-## The screens
-
-| Stop | Anchor (kept) | Screen | Data |
-| --- | --- | --- | --- |
-| 1 Hero | `#hero-section` | Character sheet: portrait, name, role as class, bio, stat bars | Profile, plus the average skill level per category |
-| 2 Armory | `#skill` | Inventory slots by category, each with icon, level and a segmented bar. Tapping a slot opens an inspect sheet that lists where the skill was used | Skills, matched against project and experience text |
-| 3 Quest board | `#portfolio` | Quest log of expandable cards with status, gear used, links | Projects |
-| 4 World map | `#about` | Overworld path from first stop to now. An avatar walks between stops by tap, arrows or prev/next | Experience and Education, oldest to newest, starting at the newest |
-| 5 Post office | `#contact` | Send a letter: message form and links | Profile, Formspree |
-
-- **HUD:** slim top bar with progress and theme toggle. Navigation is a bottom tab bar on phones and sits in
-  the top bar on wider screens.
-- **Progress:** one find per stop visited, skill category inspected, quest opened and journey stop reached.
-  Saved in `localStorage`. At 100% a `200 OK` message appears once and points to Contact.
-- **Theme:** dark by default as the README states, with a working light mode. Today the two scripts disagree
-  and the page flashes from black to light green; this is fixed by having one script own it.
+2D pixel RPG with its own identity. Night (default) and day palettes. Sprites are text grids, drawn to canvas in the game
+and as inline SVG elsewhere. Pixel font for headings and labels, plain font for paragraphs. No characters, art, names or
+sounds from an existing game.
 
 ## Approaches
 
-1. **One scrolling page with game screens (chosen).** Fast, indexable, works without JavaScript, keeps anchors.
-2. Canvas world to walk around in. Most game-like, but heavy, poor on phones and unreadable to search engines.
-3. Separate full-screen menus. Looks like a game menu, but hides content behind taps and breaks existing links.
-
-The owner delegated the concept choice; approval happens on the pull request.
+1. **Small own canvas engine, dialogs in HTML (chosen).** About 15 KB of script, loaded only when someone presses start.
+   Text windows are real HTML, so they are readable, scrollable and accessible.
+2. A game library such as Phaser. Faster to start, but adds several hundred KB for features this trip doesn't need.
+3. The earlier page dressed as game screens. Built first, but the owner wants to really play.
 
 ## Constraints
 
-- Work on `feat/game-portfolio`. Never push to `main`: it deploys the public site.
-- No new runtime dependency. Page script under 10 KB gzip, CSS under 15 KB gzip.
-- Touch targets at least 44 px, no sideways scroll at 320 px, body text contrast at least 4.5:1,
-  visible focus, `prefers-reduced-motion` respected.
+- Work on `feat/game-portfolio`. Never push to `main`: it deploys the public site. Merge waits for the owner.
+- No new dependency. Title screen usable before the game script loads. Game script under 20 KB gzip.
+- Smooth on a phone, in portrait and landscape. No page scrolling or zooming by accident while playing.
+- Touch targets at least 44 px, contrast at least 4.5:1, visible focus. With reduced motion: no parallax, shake or particles.
+- The game pauses when the tab is hidden or a window is open.
+
+## Not included
+
+Sound, enemies that hurt, several characters, leaderboards, embedding prototypes inside the game, new Notion columns.

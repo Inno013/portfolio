@@ -4,71 +4,37 @@
 > worker does the visual layer, a second, fresh Antigravity worker reviews. Follow superpowers:executing-plans
 > for tracking and superpowers:test-driven-development for logic.
 
-**Goal:** Turn the portfolio into a 2D pixel RPG page fed by the same Notion data.
+**Goal:** Turn the portfolio into a playable 2D pixel road trip fed by the same Notion data.
 
-**Architecture:** Astro renders all content to static HTML. Pure functions derive game data from Notion types.
-One client script adds progress, the inspect sheet and map movement on top of readable markup.
+**Architecture:** Astro renders all content as HTML (the read view). The game builds its level from a small JSON block
+in the page, runs a pure simulation in fixed steps, draws it on a canvas, and shows the HTML content in dialogs.
 
-**Tech Stack:** Astro 5, Tailwind CSS 4, TypeScript, simple-icons, `node --test`.
+**Tech Stack:** Astro 5, Tailwind CSS 4, TypeScript, Canvas 2D, simple-icons, `node --test`.
 
 **Spec:** `docs/superpowers/specs/2026-12-29-game-portfolio-design.md`
 
 ## Global Constraints
 
-Everything under "Constraints" and "Anti-goals" in the spec. Site copy stays in English.
+Everything under "Constraints", "Content rules" and "Not included" in the spec. Site copy stays in English.
 
 ## Review Focus
 
-1. A Notion list is empty (no projects, skills or education): that screen says so, nothing crashes.
-2. `localStorage` is blocked: the page works, progress just isn't saved.
-3. A date is missing on an experience: the stop is still listed, first on the path.
-4. JavaScript is off: every skill, quest and journey stop is readable.
-5. Content changes in Notion after a visitor saved progress: stale finds don't push progress past 100%.
+1. A Notion list is empty: that step is short but passable, and the trip still ends at the post office.
+2. Fast travel back and forth, or skipping steps: no gate, stop or token gets into a state that blocks the road.
+3. The tab is hidden, or the phone rotates, in mid-jump: the game pauses and continues without a jump in time.
+4. A finger slides off a button or a second finger lands: no direction stays stuck.
+5. A project picture is missing, broken, very tall or slow: the build passes and the dialog stays usable.
 
-## Task 1: Game data (Claude)
+## Tasks
 
-**Files:** create `src/lib/game.ts`, `src/lib/game.test.ts`; modify `src/lib/skillIcons.ts`,
-`src/lib/notion.ts`, `src/types/index.ts`, `package.json` (`"test": "node --test src/lib/*.test.ts"`).
-
-**Produces:**
-- `categoryStats(skills: Skill[]): { category: string; level: number; skills: Skill[] }[]`: rounded average,
-  categories in alphabetical order as today.
-- `journey(experiences: Experience[], education: Education[]): Stop[]`, oldest first, missing dates first, where
-  `Stop = { id; kind: "work" | "study"; title; place; tag; start; end; description; isCurrent }`.
-- `mentions(text: string, skill: string): boolean` in `skillIcons.ts`: "Golang" matches "Go"; "Java" does not
-  match "JavaScript"; lowercase words such as "go" or "next" never match.
-- `progress(found: string[], all: string[]): { found: number; total: number; percent: number }`, ignores unknown ids.
-- `Project.status?: string`, read from the Notion `Status` property (type `status`).
-
-- [x] Tests for the behaviours above, seen failing, then implemented and passing; commit.
-
-## Task 2: Markup and behaviour (Claude)
-
-**Files:** rewrite `Header.astro`, `HeroSection.astro`, `sections/*.astro`, `Layout.astro`, `index.astro`;
-create `src/scripts/run.ts`.
-
-**Produces (hooks the visual layer must keep):** the five section ids; `data-loot="<id>"`; `data-inspect`;
-`#inspect` dialog; `data-stop` / `data-panel` on the map; `#toast`; `#hud-progress`. Also `PixelArt.astro`,
-which draws a text grid from `src/lib/sprites.ts` as inline SVG.
-
-- [ ] Every screen renders from real data and from fallback data; build passes; commit.
-
-## Task 3: Visual layer (Antigravity worker 1)
-
-**Files:** `src/styles/global.css`, `src/lib/sprites.ts`, `public/fonts/`, class names and decorative markup in the components, art in `public/` or
-inline SVG. No changes to data, ids, `data-*`, copy that states facts, or `src/lib/game.ts`,
-`notion.ts`, `skillIcons.ts`, `src/scripts/run.ts`.
-
-- [ ] Checked at 320, 390, 768 and 1280 px in both themes.
-
-## Task 4: Verification and docs (Claude)
-
-- [ ] Real-data build, no-JS check, empty-data check, budgets, keyboard pass, README and NOTION_SETUP updated.
-
-## Task 5: Review (Antigravity worker 2, fresh, read-only)
-
-- [ ] Findings reported with file, line and severity. Claude verifies and fixes the real ones.
-
-## Task 6: Pull request (Claude)
-
-- [ ] Push `feat/game-portfolio`, open the pull request against `main`, do not merge.
+- [x] **1 Game data (Claude).** `journey`, `mentions`, `Project.status`.
+- [x] **2 First visual layer (Antigravity).** Palettes, window frames, font, courier. The page-only screens are replaced.
+- [ ] **3 Content (Claude).** Remove skill levels. `Project.images: string[]`, `projectImages()` for build-time pictures.
+- [ ] **4 Simulation (Claude, test first).** `src/game/world.ts`: `buildWorld(content): World`. `src/game/sim.ts`:
+      `step(world, state, input, dt): GameEvent[]`. No DOM, no canvas.
+- [ ] **5 Shell (Claude).** `src/game/main.ts` (loop, input, dialogs, fast travel), `src/game/draw.ts`, title screen, read view.
+- [ ] **6 Art and interface (Antigravity).** Sprites named in `src/lib/sprites.ts`, scenery, title screen, HUD, touch
+      buttons, text windows, read view styling.
+- [ ] **7 Verification (Claude).** A scripted full play-through on phone and desktop sizes, frame time, budgets, docs.
+- [ ] **8 Review (fresh Antigravity, read-only)**, then fixes by Claude.
+- [ ] **9 Pull request (Claude).** Push the branch, open it against `main`, do not merge.
