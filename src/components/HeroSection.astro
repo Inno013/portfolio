@@ -1,7 +1,7 @@
 ---
 import type { Profile } from "../types/index";
 import type { categoryStats } from "../lib/game";
-import { hero } from "../lib/sprites";
+import { hero, sceneSprites } from "../lib/sprites";
 import PixelArt from "./PixelArt.astro";
 import SocialLinks from "./SocialLinks.astro";
 import StatBar from "./StatBar.astro";
@@ -16,6 +16,16 @@ const { profile, stats } = Astro.props;
 
 <section id="hero-section" class="screen screen-hero" data-loot="place:hero" aria-labelledby="hero-title">
   <div class="scenery" aria-hidden="true">
+    <div class="scenery-stars"></div>
+    <PixelArt sprite={sceneSprites.cloud} class="scenery-cloud scenery-cloud-a" />
+    <PixelArt sprite={sceneSprites.cloud} class="scenery-cloud scenery-cloud-b" />
+    <div class="scenery-hills"></div>
+    <PixelArt sprite={sceneSprites.tower} class="scenery-prop scenery-tower" />
+    <PixelArt sprite={sceneSprites.pine} class="scenery-prop scenery-pine-l" />
+    <PixelArt sprite={sceneSprites.oak} class="scenery-prop scenery-oak-r" />
+    <PixelArt sprite={sceneSprites.pine} class="scenery-prop scenery-pine-r" />
+    <PixelArt sprite={sceneSprites.lamp} class="scenery-prop scenery-lamp" />
+    <div class="scenery-ground"></div>
     <PixelArt sprite={hero} class="scenery-hero" />
   </div>
 

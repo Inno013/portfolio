@@ -1,6 +1,6 @@
 ---
 import type { Stop } from "../../lib/game";
-import { hero, navIcons } from "../../lib/sprites";
+import { hero, navIcons, sceneSprites } from "../../lib/sprites";
 import PixelArt from "../PixelArt.astro";
 
 export interface Props {
@@ -30,6 +30,12 @@ const at = (i: number) => `--x:${points[i].x}%;--y:${points[i].y}%`;
         <div class="window map-window">
           <div class="map-scroll">
             <div class="map" style={`--stops:${stops.length};${at(last)}`}>
+              <div class="map-decor" aria-hidden="true">
+                <PixelArt sprite={sceneSprites.pine} class="map-tree map-tree-1" />
+                <PixelArt sprite={sceneSprites.oak} class="map-tree map-tree-2" />
+                <PixelArt sprite={sceneSprites.pine} class="map-tree map-tree-3" />
+                <PixelArt sprite={sceneSprites.oak} class="map-tree map-tree-4" />
+              </div>
               <svg class="map-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} vector-effect="non-scaling-stroke" />
               </svg>

@@ -1,5 +1,7 @@
 ---
 import type { Profile } from "../../types/index";
+import { sceneSprites } from "../../lib/sprites";
+import PixelArt from "../PixelArt.astro";
 import SocialLinks from "../SocialLinks.astro";
 
 export interface Props {
@@ -43,6 +45,7 @@ const formAction = formspreeId ? `https://formspree.io/f/${formspreeId}` : "#";
     <div class="window contact-links">
       <h3>Other ways to reach me</h3>
       <SocialLinks profile={profile} />
+      <PixelArt sprite={sceneSprites.mailbox} class="post-mailbox" />
     </div>
   </div>
 </section>
