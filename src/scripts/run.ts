@@ -56,22 +56,34 @@ function find(...elements: HTMLElement[]) {
 
 showProgress();
 
-// ---- Places: the current one is marked in the navigation and counts as found ----
+// ---- Places: found once they are well on screen, along with what is already open in them ----
+const sections = $$("section[data-loot]");
+const arriving = new IntersectionObserver(
+  (entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (isIntersecting) find(target as HTMLElement, ...$$("details[open], [data-stop][data-active]", target));
+    }
+  },
+  { rootMargin: "0px 0px -25% 0px" },
+);
+// The place crossing the middle of the screen is the current one in the navigation.
 const places = $$<HTMLAnchorElement>(".place");
-const seen = new IntersectionObserver(
+const current = new IntersectionObserver(
   (entries) => {
     for (const { isIntersecting, target } of entries) {
       if (!isIntersecting) continue;
-      const section = target as HTMLElement;
-      places.forEach((a) =>
-        a.hash === `#${section.id}` ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"),
-      );
-      find(section, ...$$("details[open][data-loot], [data-stop][data-active]", section));
+      for (const a of places) {
+        if (a.hash === `#${target.id}`) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      }
     }
   },
-  { rootMargin: "-45% 0px -45% 0px" },
+  { rootMargin: "-50% 0px -50% 0px" },
 );
-$$("section[data-loot]").forEach((section) => seen.observe(section));
+sections.forEach((section) => {
+  arriving.observe(section);
+  current.observe(section);
+});
 
 // ---- Skills: inspect sheet ----
 const sheet = $<HTMLDialogElement>("#inspect")!;
@@ -99,10 +111,7 @@ sheet.addEventListener("click", (e) => {
 });
 
 // ---- Quests ----
-$$<HTMLDetailsElement>("details[data-loot]").forEach((quest) =>
-  // The click arrives before the quest toggles, so "not open" means it is opening.
-  $("summary", quest)!.addEventListener("click", () => quest.open || find(quest)),
-);
+$$("details[data-loot]").forEach((quest) => $("summary", quest)!.addEventListener("click", () => find(quest)));
 
 // ---- World map ----
 const map = $(".map");
@@ -114,6 +123,7 @@ let here = stops.length - 1;
 function walkTo(index: number, focus = false) {
   if (!map || !stops[index]) return;
   map.dataset.facing = index < here ? "left" : "right";
+  const left = stops[here];
   here = index;
   stops.forEach((stop, i) => {
     stop.toggleAttribute("data-active", i === index);
@@ -125,7 +135,7 @@ function walkTo(index: number, focus = false) {
   steps.forEach((step) => (step.disabled = !stops[index + Number(step.dataset.walk)]));
   if (focus) stops[index].focus({ preventScroll: true });
   stops[index].scrollIntoView({ block: "nearest", inline: "center" });
-  find(stops[index]);
+  find(stops[index], left); // the starting stop counts too, once you walk away from it
 }
 
 stops.forEach((stop, i) => {

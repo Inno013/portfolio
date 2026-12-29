@@ -1,16 +1,16 @@
 # Portfolio
 
-A dynamic personal portfolio website built with **Astro**, powered by **Notion** as a CMS, and deployed to **Vercel**. Features a black/green dark theme with full light mode support.
+A personal portfolio that plays like a small **2D pixel RPG**, built with **Astro**, powered by **Notion** as a CMS, and deployed to **Vercel**.
 
 ## ✨ Features
 
-- **Notion CMS** — Manage all content (profile, skills, projects, career, education) directly from Notion databases
-- **Dynamic sections** — Hero, Skills, Projects, Career & Education, Contact
-- **Dark/Light theme toggle** — Dark mode by default, persisted via `localStorage`
-- **Contact form** — Powered by [Formspree](https://formspree.io)
-- **Static site generation (SSG)** — Fast, pre-rendered pages via Astro
-- **Vercel deployment** — Auto-deploy with optional Notion webhook integration
-- **Responsive** — Mobile-first design using Tailwind CSS v4
+- **Notion CMS**: all content (profile, skills, projects, career, education) comes from Notion databases at build time
+- **RPG screens**: character sheet, armory (skills), quest board (projects), world map (career and education), post office (contact)
+- **Exploration progress**: opening items fills the bar in the top bar, saved in `localStorage`. Nothing is locked
+- **Night and day**: night by default, the choice is remembered
+- **Contact form**: powered by [Formspree](https://formspree.io)
+- **Static and light**: pre-rendered HTML, one small script, readable without JavaScript
+- **Phone first**: bottom tab bar, large touch targets
 
 ## 🛠️ Tech Stack
 
@@ -21,7 +21,6 @@ A dynamic personal portfolio website built with **Astro**, powered by **Notion**
 | [Notion API v2](https://developers.notion.com) | Content management |
 | [Vercel](https://vercel.com) | Hosting & deployment |
 | [Formspree](https://formspree.io) | Contact form backend |
-| [tw-animate-css](https://github.com/jamiebuilds/tailwindcss-animate) | Animations |
 
 ## 🚀 Project Structure
 
@@ -31,8 +30,11 @@ A dynamic personal portfolio website built with **Astro**, powered by **Notion**
 │   └── favicon.svg
 ├── src/
 │   ├── components/
-│   │   ├── Header.astro
-│   │   ├── HeroSection.astro
+│   │   ├── Header.astro           # Top bar with progress, section navigation
+│   │   ├── HeroSection.astro      # Character sheet
+│   │   ├── PixelArt.astro         # Draws a sprite as inline SVG
+│   │   ├── SocialLinks.astro
+│   │   ├── StatBar.astro
 │   │   └── sections/
 │   │       ├── SkillsSection.astro
 │   │       ├── ProjectsSection.astro
@@ -41,9 +43,14 @@ A dynamic personal portfolio website built with **Astro**, powered by **Notion**
 │   ├── layouts/
 │   │   └── Layout.astro
 │   ├── lib/
-│   │   └── notion.ts          # Notion API fetch functions
+│   │   ├── game.ts            # Stats, journey order and progress
+│   │   ├── notion.ts          # Notion API fetch functions
+│   │   ├── skillIcons.ts      # Skill icons, and which text mentions a skill
+│   │   └── sprites.ts         # Pixel art as text grids
 │   ├── pages/
 │   │   └── index.astro
+│   ├── scripts/
+│   │   └── run.ts             # Progress, inspect sheet, map, theme, contact form
 │   ├── styles/
 │   │   └── global.css
 │   └── types/
@@ -96,6 +103,7 @@ npm run dev
 | `npm run dev`     | Start local dev server at `localhost:4321`  |
 | `npm run build`   | Build production site to `./dist/`          |
 | `npm run preview` | Preview production build locally            |
+| `npm test`        | Test the game data functions (Node 22.18+)  |
 
 ## 🚢 Deployment
 

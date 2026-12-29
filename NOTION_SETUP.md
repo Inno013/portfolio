@@ -73,8 +73,8 @@ Buat 5 database baru di Notion (bisa di satu halaman yang sama). Untuk setiap da
 | GitHub URL    | URL           | Link repository GitHub (opsional)                |
 | Image         | Files & Media | Screenshot/thumbnail project                     |
 | Image URL     | URL           | Alternatif: link gambar langsung                 |
-| Featured      | Checkbox      | ✅ untuk proyek unggulan (tampil lebih besar)    |
-| Status        | Select        | `Active` atau `Archived` (Archived tidak tampil) |
+| Featured      | Checkbox      | ✅ untuk proyek unggulan (diberi label "Main quest") |
+| Status        | Status        | `Not started`, `In progress`, atau `Done` (tampil sebagai status quest) |
 | Order         | Number        | Urutan tampil                                    |
 
 ---
