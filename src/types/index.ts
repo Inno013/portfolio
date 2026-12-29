@@ -38,6 +38,7 @@ export interface Project {
   githubUrl?: string;
   imageUrl?: string;
   featured: boolean;
+  status?: string; // "Not started" | "In progress" | "Done"
   order: number;
 }
 

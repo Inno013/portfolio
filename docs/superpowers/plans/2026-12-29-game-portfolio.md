@@ -4,7 +4,7 @@
 > worker does the visual layer, a second, fresh Antigravity worker reviews. Follow superpowers:executing-plans
 > for tracking and superpowers:test-driven-development for logic.
 
-**Goal:** Turn the portfolio into a game-style page fed by the same Notion data.
+**Goal:** Turn the portfolio into a 2D pixel RPG page fed by the same Notion data.
 
 **Architecture:** Astro renders all content to static HTML. Pure functions derive game data from Notion types.
 One client script adds progress, the inspect sheet and map movement on top of readable markup.
@@ -40,7 +40,7 @@ Everything under "Constraints" and "Anti-goals" in the spec. Site copy stays in 
 - `progress(found: string[], all: string[]): { found: number; total: number; percent: number }`, ignores unknown ids.
 - `Project.status?: string`, read from the Notion `Status` property (type `status`).
 
-- [ ] Tests for the behaviours above, seen failing, then implemented and passing; commit.
+- [x] Tests for the behaviours above, seen failing, then implemented and passing; commit.
 
 ## Task 2: Markup and behaviour (Claude)
 
@@ -48,14 +48,16 @@ Everything under "Constraints" and "Anti-goals" in the spec. Site copy stays in 
 create `src/scripts/run.ts`.
 
 **Produces (hooks the visual layer must keep):** the five section ids; `data-loot="<id>"`; `data-inspect`;
-`#inspect` dialog; `data-stop` / `data-panel` on the map; `#toast`; `#hud-progress`.
+`#inspect` dialog; `data-stop` / `data-panel` on the map; `#toast`; `#hud-progress`. Also `PixelArt.astro`,
+which draws a text grid from `src/lib/sprites.ts` as inline SVG.
 
 - [ ] Every screen renders from real data and from fallback data; build passes; commit.
 
 ## Task 3: Visual layer (Antigravity worker 1)
 
-**Files:** `src/styles/global.css`, class names and decorative markup in the components, art in `public/` or
-inline SVG. No changes to data, ids, `data-*`, copy that states facts, or `src/lib`.
+**Files:** `src/styles/global.css`, `src/lib/sprites.ts`, `public/fonts/`, class names and decorative markup in the components, art in `public/` or
+inline SVG. No changes to data, ids, `data-*`, copy that states facts, or `src/lib/game.ts`,
+`notion.ts`, `skillIcons.ts`, `src/scripts/run.ts`.
 
 - [ ] Checked at 320, 390, 768 and 1280 px in both themes.
 

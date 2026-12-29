@@ -257,6 +257,7 @@ export async function getProjects(): Promise<Project[]> {
         githubUrl: props["GitHub URL"]?.url || undefined,
         imageUrl,
         featured: props["Featured"]?.checkbox ?? false,
+        status: props["Status"]?.status?.name || undefined,
         order: props["Order"]?.number ?? 99,
       };
     });
